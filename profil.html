@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Compte - FARMCHAIN</title>
+<style>
+:root{--vert:#2E7D32;--gris:#F0F2F5;--rouge:#D32F2F}
+body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding-bottom:90px}.header{background:var(--vert);color:white;padding:15px;text-align:center;position:relative}.avatar{width:100px;height:100px;border-radius:50%;background:#ddd;margin:15px auto;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--vert);border:3px solid white;cursor:pointer}.card{background:white;padding:15px;margin:10px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}.btn-deco{background:var(--rouge);color:white;padding:12px;border:none;border-radius:8px;width:100%;font-weight:bold}.btn-vert{background:var(--vert);color:white;padding:12px;border:none;border-radius:8px;width:100%;font-weight:bold;margin-top:8px}.btn-blanc{background:white;border:1px solid #ddd;padding:12px;border-radius:8px;width:100%;font-weight:bold;margin-top:8px}.titre-section{font-weight:bold;font-size:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}.info-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee}.annonce-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee;gap:10px}.btn-action{padding:6px 10px;border:none;border-radius:6px;font-size:12px;cursor:pointer;margin-left:5px}.btn-modifier{background:#1976D2;color:white}.btn-supprimer{background:var(--rouge);color:white}.stats{display:flex;justify-content:space-around;background:white;margin:10px;border-radius:12px;padding:12px}.stat{text-align:center}.stat b{font-size:18px;display:block;color:var(--vert)}.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1000}.modal-content{background:white;padding:20px;border-radius:12px;width:90%;max-width:400px}.modal input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000;box-shadow:0 -2px 10px rgba(0,0,0,0.08)}.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;font-weight:500;flex:1}.nav-item.active{color:#2E7D32}.nav-item svg{width:26px;height:26px}.nav-live{position:relative}.nav-live::after{content:'';position:absolute;top:-1px;right:12px;width:8px;height:8px;background:#FF0000;border-radius:50%;border:2px solid white}
+</style>
+</head>
+<body>
+<div class="header">
+<div style="position:absolute;top:15px;left:15px;font-size:20px;cursor:pointer" onclick="partagerProfil()">📤</div>
+<div class="avatar" id="avatar">👤</div>
+<h2 id="nomUser">Chargement Boss...</h2>
+<p id="emailUser" style="margin:0;font-size:13px;opacity:0.8">...</p>
+</div>
+
+<div class="stats"><div class="stat"><b id="nbProduits">0</b><span>Produits</span></div><div class="stat"><b id="nbVues">0</b><span>Vues</span></div><div class="stat"><b id="nbNote">5.0⭐</b><span>Note</span></div><div class="stat"><b id="nbLives">0</b><span>Lives</span></div></div>
+
+<!-- 🌍 BOUTONS LANGUE BOSS - AJOUTÉ ICI BOSS SANS TOUCHER LE RESTE BOSS -->
+<div class="card">
+<div class="titre-section">🌍 Choisir Langue</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">
+<button onclick="changerLangue('fr')" id="btn-fr" style="padding:12px 5px;border-radius:10px;border:2px solid #2E7D32;background:#E8F5E9;font-weight:bold;cursor:pointer">🇫🇷<br>FR</button>
+<button onclick="changerLangue('en')" id="btn-en" style="padding:12px 5px;border-radius:10px;border:2px solid #ddd;background:white;font-weight:bold;cursor:pointer">🇺🇸<br>EN</button>
+<button onclick="changerLangue('es')" id="btn-es" style="padding:12px 5px;border-radius:10px;border:2px solid #ddd;background:white;font-weight:bold;cursor:pointer">🇪🇸<br>ES</button>
+<button onclick="changerLangue('pt')" id="btn-pt" style="padding:12px 5px;border-radius:10px;border:2px solid #ddd;background:white;font-weight:bold;cursor:pointer">🇧🇷<br>PT</button>
+</div>
+<div id="langActive" style="margin-top:10px;font-size:12px;color:#666;text-align:center">Langue actuelle: FR</div>
+</div>
+
+<div class="card"><div class="titre-section">👤 Mes Informations</div>
+<div class="info-item"><span>Email: <b id="emailInfo"></b></span></div>
+<div class="info-item"><span>UID: <b id="uidInfo" style="font-size:10px"></b></span></div>
+<div class="info-item"><span>Statut: <b>✅ Vérifié Firebase</b></span></div>
+</div>
+
+<div class="card"><div class="titre-section"><span>📦 Mes Annonces Firebase</span><a href="vendre.html" style="color:var(--vert);font-size:12px;text-decoration:none">+ Ajouter</a></div><div id="mesAnnonces">Chargement Boss... ⏳</div></div>
+
+<div class="card">
+<button class="btn-blanc" onclick="partagerProfil()">📤 Partager mon profil</button>
+<button class="btn-deco" onclick="seDeconnecter()">🚪 Se déconnecter</button>
+</div>
+
+<div class="bottom-nav">
+<a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span></a>
+<a href="communautés.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="18" cy="10" r="2"/><path d="M16 20a4 4 0 0 1 5 0"/></svg><span>Communautés</span></a>
+<a href="live.html" class="nav-item nav-live"><svg viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2"><circle cx="12" cy="12" r="3" fill="#FF0000"/><circle cx="12" cy="12" r="8" stroke-opacity="0.5"/><circle cx="12" cy="12" r="10" stroke-opacity="0.2"/></svg><span style="color:#FF0000;font-weight:800">Live</span></a>
+<a href="deposer.html" class="nav-item"><svg viewBox="0 0 24 24" fill="#333"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><span>Vendre</span></a>
+<a href="profil.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="#2E7D32"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Profil</span></a>
+</div>
+
+<div class="modal" id="modalModifier"><div class="modal-content"><h3>Modifier annonce Boss</h3><input type="text" id="modProduit"><input type="number" id="modPrix"><input type="text" id="modQuantite"><button onclick="sauvegarderModif()" style="width:100%;background:var(--vert);color:white;border:none;padding:12px;border-radius:8px">Enregistrer Boss</button><button onclick="fermerModal()" style="width:100%;background:#ddd;border:none;padding:12px;border-radius:8px;margin-top:10px">Annuler</button></div></div>
+
+<!-- SCRIPT LANGUE BOSS -->
+<script>
+function changerLangue(lang){
+  localStorage.setItem('lang', lang);
+  document.querySelectorAll('[id^="btn-"]').forEach(b=>{b.style.border='2px solid #ddd'; b.style.background='white'});
+  let active = document.getElementById('btn-'+lang);
+  if(active){ active.style.border='2px solid #2E7D32'; active.style.background='#E8F5E9'; }
+  document.getElementById('langActive').innerText = '✅ Langue: ' + lang.toUpperCase() + ' - Recharge...';
+  setTimeout(()=>{ location.reload(); }, 400);
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  let lang = localStorage.getItem('lang') || 'fr';
+  let btn = document.getElementById('btn-'+lang);
+  if(btn){ btn.style.border='2px solid #2E7D32'; btn.style.background='#E8F5E9'; }
+  let map = {fr:'🇫🇷 Français', en:'🇺🇸 English', es:'🇪🇸 Español', pt:'🇧🇷 Português'};
+  document.getElementById('langActive').innerText = 'Langue actuelle: ' + (map[lang]||lang);
+});
+</script>
+
+<script type="module">
+import { auth, db, collection, query, where, onSnapshot, doc, deleteDoc, updateDoc, onAuthStateChanged, signOut } from './firebase.js';
+let currentUser=null;
+let mesProduits=[];
+let annonceEnCours=null;
+onAuthStateChanged(auth, (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser=user;
+  document.getElementById('nomUser').innerText = user.email.split('@')[0];
+  document.getElementById('emailUser').innerText = user.email;
+  document.getElementById('emailInfo').innerText = user.email;
+  document.getElementById('uidInfo').innerText = user.uid.substring(0,12)+'...';
+  document.getElementById('avatar').innerText = user.email.charAt(0).toUpperCase();
+  chargerMesAnnonces();
+});
+function chargerMesAnnonces(){
+  const q = query(collection(db,"produits"), where("uid","==", currentUser.uid));
+  onSnapshot(q, (snap)=>{
+    mesProduits=[];
+    let totalVues=0;
+    snap.forEach(d=>{
+      let data=d.data();
+      data.idDoc=d.id;
+      mesProduits.push(data);
+      totalVues+= (data.vues||0);
+    });
+    document.getElementById('nbProduits').innerText = mesProduits.length;
+    document.getElementById('nbVues').innerText = totalVues;
+    let div=document.getElementById('mesAnnonces');
+    if(mesProduits.length===0){
+      div.innerHTML = "<p style='color:#999;text-align:center;padding:15px'>Aucune annonce Boss<br><a href='vendre.html' style='color:var(--vert)'>Publie ton 1er produit 🌾</a></p>";
+    }else{
+      div.innerHTML = mesProduits.map(a=>`
+        <div class="annonce-item">
+          <div style="width:50px;height:50px;background:url('${a.photo||a.image}') center/cover;border-radius:8px"></div>
+          <div style="flex:1"><b>${a.produit}</b> - ${parseInt(a.prix).toLocaleString()} FCFA<br><span style="font-size:12px;color:#65676B">${a.quantite} | 👁️ ${a.vues||0} vues</span></div>
+          <div><button class="btn-action btn-modifier" onclick="ouvrirModif('${a.idDoc}')">✏️</button><button class="btn-action btn-supprimer" onclick="supprimer('${a.idDoc}')">🗑️</button></div>
+        </div>`).join('');
+    }
+  });
+}
+window.ouvrirModif=function(idDoc){
+  let a=mesProduits.find(x=>x.idDoc===idDoc);
+  if(!a) return;
+  annonceEnCours=idDoc;
+  document.getElementById('modProduit').value=a.produit;
+  document.getElementById('modPrix').value=a.prix;
+  document.getElementById('modQuantite').value=a.quantite;
+  document.getElementById('modalModifier').style.display='flex';
+}
+window.fermerModal=function(){ document.getElementById('modalModifier').style.display='none'; }
+window.sauvegarderModif=async function(){
+  try{
+    await updateDoc(doc(db,"produits",annonceEnCours), {
+      produit: document.getElementById('modProduit').value,
+      nom: document.getElementById('modProduit').value,
+      prix: parseInt(document.getElementById('modPrix').value),
+      quantite: document.getElementById('modQuantite').value
+    });
+    alert("✅ Modifié Boss!");
+    fermerModal();
+  }catch(e){ alert(e.message); }
+}
+window.supprimer=async function(idDoc){
+  if(!confirm("Supprimer cette annonce Boss?")) return;
+  try{ await deleteDoc(doc(db,"produits",idDoc)); alert("Supprimé Boss!"); }catch(e){ alert(e.message); }
+}
+window.seDeconnecter=async function(){
+  if(confirm("Se déconnecter Boss?")){
+    await signOut(auth);
+    localStorage.clear();
+    window.location.href="login.html";
+  }
+}
+window.partagerProfil=function(){
+  let texte=`🌾 Profil FARMCHAIN 🌾\n\n👤 ${currentUser?.email}\n📦 ${mesProduits.length} produits\n\nFARMCHAIN - Marché Agricole`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(texte)}`,'_blank');
+}
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>
