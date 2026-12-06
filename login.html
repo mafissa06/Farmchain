@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion - FARMCHAIN</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2E7D32">
+<style>
+:root{--vert:#2E7D32} body{font-family:'Segoe UI',Arial;background:var(--vert);margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:15px}.box{background:white;padding:25px;border-radius:15px;width:100%;max-width:400px;box-shadow:0 10px 30px rgba(0,0,0,0.3)}.logo{text-align:center;font-size:28px;font-weight:bold;color:var(--vert);margin-bottom:10px}.input{width:100%;padding:14px;margin:8px 0;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px;outline:none}.input:focus{border-color:var(--vert)}.btn{background:var(--vert);color:white;padding:14px;border:none;border-radius:8px;width:100%;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}.btn:disabled{background:#aaa}.link{text-align:center;margin-top:15px;font-size:14px}.link a{color:var(--vert);font-weight:bold;text-decoration:none}.error{background:#FFEBEE;color:#D32F2F;padding:10px;border-radius:8px;font-size:13px;margin:8px 0;display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="logo">🌽 FARMCHAIN</div>
+<h2 style="text-align:center;margin:5px 0">Connexion</h2>
+<p style="text-align:center;font-size:12px;color:#666">  🔥</p>
+<div id="error" class="error"></div>
+<input class="input" type="email" id="email" placeholder="Email ex: boss@farmchain.tg" autocomplete="email">
+<input class="input" type="password" id="mdp" placeholder="Mot de passe" autocomplete="current-password">
+<button class="btn" id="btnLogin" onclick="seConnecter()">Se connecter 🔥</button>
+<div class="link">Pas de compte Boss? <a href="signup.html">S'inscrire</a></div>
+<div class="link"><a href="index.html">← Accueil </a></div>
+</div>
+
+<script type="module">
+import { auth, db, signInWithEmailAndPassword, doc, getDoc, setDoc, serverTimestamp, onAuthStateChanged } from './firebase.js';
+
+// Si déjà connecté Boss → redirect Boss
+onAuthStateChanged(auth, user=>{
+  if(user){
+    document.getElementById('error').style.display='block';
+    document.getElementById('error').style.background='#E8F5E9';
+    document.getElementById('error').style.color='#2E7D32';
+    document.getElementById('error').innerText='Déjà connecté Boss: '+user.email+' → redirection Boss...';
+    setTimeout(()=> location.href='index.html', 1000);
+  }
+});
+
+window.seConnecter=async()=>{
+  const email=document.getElementById('email').value.toLowerCase().trim();
+  const mdp=document.getElementById('mdp').value.trim();
+  const errDiv=document.getElementById('error');
+  const btn=document.getElementById('btnLogin');
+  if(!email||!mdp){ errDiv.style.display='block'; errDiv.innerText='Remplis tout Boss! 🙏'; return; }
+  btn.disabled=true; btn.innerText='Connexion... ⏳'; errDiv.style.display='none';
+  try{
+    const cred=await signInWithEmailAndPassword(auth,email,mdp);
+    // Vérifie / crée user doc Boss
+    let uRef=doc(db,"users",cred.user.uid);
+    let snap=await getDoc(uRef);
+    if(!snap.exists()){
+      await setDoc(uRef,{email:cred.user.email, nom: cred.user.email.split('@')[0], verifie:false, academyPts:0, date: serverTimestamp(), uid: cred.user.uid});
+    }
+    // Check admin Boss
+    if(email==='farmchainboss@gmail.com' || localStorage.getItem('isBoss')==='true'){
+      localStorage.setItem('adminiAuth','ok');
+    }
+    btn.innerText='✅ Connecté Boss!';
+    setTimeout(()=> window.location.href='index.html', 500);
+  }catch(e){
+    btn.disabled=false; btn.innerText='Se connecter 🔥';
+    errDiv.style.display='block';
+    let msg=e.message;
+    if(e.code==='auth/user-not-found') msg='Compte pas trouvé Boss - Inscris-toi Boss 🙏';
+    if(e.code==='auth/wrong-password') msg='Mot de passe faux 🙏';
+    if(e.code==='auth/invalid-email') msg='Email invalide Boss 🙏';
+    errDiv.innerText='Erreur: '+msg;
+    console.log(e);
+  }
+}
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>

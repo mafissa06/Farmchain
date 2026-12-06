@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leçon Firebase</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:'Segoe UI',Arial;background:#F0F2F5;margin:0;padding:15px;padding-bottom:90px}.header{background:#1976D2;color:white;padding:15px;border-radius:10px;text-align:center;font-weight:bold;margin-bottom:10px}.module{background:white;padding:15px;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}.btn{background:#2E7D32;color:white;border:none;padding:12px;border-radius:8px;width:100%;font-weight:bold;margin-top:10px;cursor:pointer}.btn:disabled{background:#aaa}.quiz-option{padding:10px;border:2px solid #ddd;border-radius:8px;margin:5px 0;cursor:pointer}.quiz-option.correct{background:#C8E6C9;border-color:#2E7D32}.quiz-option.wrong{background:#FFCDD2;border-color:red}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000}.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;flex:1}.nav-item svg{width:26px;height:26px}
+</style>
+</head>
+<body>
+<div id="contenu">Chargement Boss... ⏳ Firebase</div>
+
+<div class="bottom-nav">
+<a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span></a>
+<a href="academy.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg><span>Academy</span></a>
+</div>
+
+<script type="module">
+import { auth, db, doc, getDoc, collection, addDoc, setDoc, updateDoc, serverTimestamp, onAuthStateChanged } from './firebase.js';
+
+let id = new URLSearchParams(window.location.search).get('id') || 'maïs1';
+let currentUser=null;
+let score=0;
+let reponses={};
+let coursData=null;
+
+onAuthStateChanged(auth, async user=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser=user;
+  await chargerCours();
+});
+
+async function chargerCours(){
+  try{
+    let snap=await getDoc(doc(db,"cours", id));
+    if(!snap.exists()){
+      document.getElementById('contenu').innerHTML=`<div style="text-align:center;padding:40px">Cours introuvable Boss ${id}<br><a href="academy.html">Retour Academy Boss</a></div>`;
+      return;
+    }
+    coursData=snap.data();
+    document.getElementById('contenu').innerHTML=`
+      <div class="header">🎓 ${coursData.titre} - Firebase Boss</div>
+      <div class="module"><h3>🎥 Vidéo Boss</h3><iframe src="${coursData.video}" width="100%" height="220" frameborder="0" allowfullscreen style="border-radius:10px"></iframe></div>
+      <div class="module"><h3>📄 PDF Boss</h3><a href="${coursData.pdf||'#'}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">📥 Télécharger PDF Boss</a></div>
+      <div class="module"><h3>🧠 Quiz Final Boss - ${coursData.quiz?.length||0} questions</h3><div id="quiz"></div><button class="btn" id="btnValider" onclick="valider()">✅ Valider et Obtenir Certificat Firebase Boss</button><div id="msg" style="text-align:center;margin-top:10px;font-size:13px"></div></div>
+    `;
+    let html="";
+    coursData.quiz.forEach((q,i)=>{
+      html+=`<div style="font-weight:bold;margin:15px 0 5px">${i+1}. ${q.q}</div>`;
+      q.options.forEach((opt,j)=>{ html+=`<div class="quiz-option" id="q${i}o${j}" onclick="rep(${i},${j})">${opt}</div>`; });
+    });
+    document.getElementById('quiz').innerHTML=html;
+  }catch(e){ document.getElementById('contenu').innerHTML="Erreur Boss: "+e.message; }
+}
+
+window.rep=function(qI,oI){
+  // reset
+  coursData.quiz[qI].options.forEach((_,j)=>{ let el=document.getElementById(`q${qI}o${j}`); el.classList.remove('correct','wrong'); el.style.background="#fff"; });
+  let el=document.getElementById(`q${qI}o${oI}`);
+  reponses[qI]=oI;
+  if(coursData.quiz[qI].rep===oI){ el.classList.add('correct'); } else { el.classList.add('wrong'); }
+  // calcule score Boss
+  score=0; Object.keys(reponses).forEach(k=>{ if(reponses[k]===coursData.quiz[k].rep) score++; });
+}
+
+window.valider=async function(){
+  let total=coursData.quiz.length;
+  if(score < Math.ceil(total/2)){ alert(`❌ Score ${score}/${total} Boss. Il faut 50% Boss pour certificat Boss!`); return; }
+  let btn=document.getElementById('btnValider'); btn.disabled=true; btn.innerText="Génération Boss... ⏳";
+  try{
+    // Sauve certif Firebase Boss
+    let certifRef=await addDoc(collection(db,"certificats"),{
+      uid: currentUser.uid,
+      email: currentUser.email,
+      coursId: id,
+      coursTitre: coursData.titre,
+      score: score,
+      total: total,
+      date: serverTimestamp(),
+      certId: `FC-${id}-${Date.now().toString().slice(-6)}`
+    });
+    // pts academy Boss
+    let uRef=doc(db,"users",currentUser.uid);
+    let uSnap=await getDoc(uRef);
+    let curPts=uSnap.data()?.academyPts||0;
+    await updateDoc(uRef,{academyPts: curPts + (coursData.pts||50)});
+    await setDoc(doc(db,"users",currentUser.uid,"progress",id),{fini:true,score:score,date:serverTimestamp()},{merge:true});
+
+    genererCertificat(certifRef.id);
+  }catch(e){ document.getElementById('msg').innerText="Erreur Boss: "+e.message; btn.disabled=false; }
+}
+
+window.genererCertificat=function(certId){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  doc.setFillColor(25,118,210); doc.rect(0,0,210,30,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(22); doc.text("FARMCHAIN ACADEMY FIREBASE",105,20,{align:"center"});
+  doc.setTextColor(0,0,0); doc.setFontSize(16); doc.text("ATTESTATION DE REUSSITE BOSS",105,50,{align:"center"});
+  doc.setFontSize(12); doc.text(`Decernee a: ${currentUser.email}`,20,70);
+  doc.text(`Pour avoir complete avec succes le cours:`,20,80);
+  doc.setFont(undefined,'bold'); doc.setFontSize(14); doc.text(`${coursData.titre}`,20,90);
+  doc.setFont(undefined,'normal'); doc.setFontSize(11);
+  doc.text(`Score: ${score}/${coursData.quiz.length} Boss`,20,105);
+  doc.text(`Date: ${new Date().toLocaleDateString()}`,20,112);
+  doc.text(`ID Certificat: ${certId}`,20,120);
+  doc.text(`Firebase UID: ${currentUser.uid.slice(0,8)}`,20,127);
+  doc.setFontSize(10); doc.text("FARMCHAIN - L'Uber de l'agriculture au Togo - Firebase Boss",105,280,{align:"center"});
+  doc.save(`Certificat-${coursData.titre}-Boss.pdf`);
+  alert(`🎉 FELICITATIONS ${currentUser.email} BOSS!\nCertificat téléchargé + sauvé Firebase Boss! 🔥\nID: ${certId}`);
+  window.location.href="academy.html";
+}
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>

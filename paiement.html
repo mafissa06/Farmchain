@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paiement - FARMCHAIN</title>
+<style>
+body{font-family:Arial;background:#f5f5f5;margin:0;padding:15px}.box{background:white;padding:20px;border-radius:16px;max-width:450px;margin:20px auto;box-shadow:0 4px 20px rgba(0,0,0,0.1)}.btn{width:100%;padding:16px;background:#2E7D32;color:white;border:none;border-radius:12px;font-weight:bold;font-size:15px;cursor:pointer;margin:8px 0}.btn:disabled{background:#aaa}.input{width:100%;padding:14px;border:2px solid #ddd;border-radius:10px;margin:8px 0;font-size:15px;box-sizing:border-box}.etape{display:flex;gap:6px;margin:15px 0}.etape div{flex:1;text-align:center;padding:8px;border-radius:10px;background:#eee;font-size:11px}.etape.active{background:#E8F5E9;color:#2E7D32;font-weight:bold;border:1px solid #2E7D32}.warn{background:#FFEBEE;border:1px solid #FF5252;color:#B71C1C;padding:12px;border-radius:10px;font-size:12px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="box">
+<h2 style="text-align:center">🔒 Paiement Sécurisé Firebase</h2>
+<p style="text-align:center;color:#666" id="infoProd">Chargement Boss... ⏳</p>
+<div class="etape"><div class="active">1. Paiement</div><div>2. Vérif</div><div>3. Bloqué</div><div>4. Livraison</div></div>
+<div style="background:#f9f9f9;padding:15px;border-radius:12px">
+<div style="display:flex;justify-content:space-between"><span>Produit:</span><b id="pNom">-</b></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px"><span>Prix:</span><b id="pPrix" style="color:#2E7D32">-</b></div><hr>
+<div style="display:flex;justify-content:space-between;font-size:18px"><b>Total:</b><b id="pTotal" style="color:#2E7D32"></b></div>
+</div>
+<div style="background:#E8F5E9;padding:15px;border-radius:12px;margin:15px 0;border:2px dashed #2E7D32;text-align:center">
+<b style="color:#2E7D32">📱 ENVOIE SUR FARMCHAIN:</b><br><b style="font-size:20px">Flooz: 70 13 95 55</b><br><small>Nom: FARMCHAIN SARL - Montant exact: <b id="montantExact">-</b></small>
+</div>
+<div class="warn"><b>⚠️ ANTI-FRAUDE:</b> Fausses références = Compte bloqué. Le Boss vérifie sur Flooz Boss!</div>
+<input class="input" id="nomClient" placeholder="Ton nom complet *">
+<input class="input" id="telClient" placeholder="Ton numéro Flooz *">
+<input class="input" id="refFlooz" placeholder="Référence Flooz * (ex: MP2309...)">
+<label style="font-size:12px;display:flex;gap:8px;margin:10px 0"><input type="checkbox" id="checkConfirm"> Je confirme avoir envoyé <b id="checkMontant">-</b> FCFA et que ma ref est vraie</label>
+<button class="btn" id="btnValider" disabled>⏳ Remplis tout Boss</button>
+<p style="text-align:center"><a href="index.html">← Annuler</a></p>
+<div id="msg" style="text-align:center;font-size:13px;margin-top:10px"></div>
+</div>
+
+<script type="module">
+import { auth, db, doc, getDoc, collection, addDoc, query, where, getDocs, serverTimestamp, onAuthStateChanged } from './firebase.js';
+
+const urlParams = new URLSearchParams(window.location.search);
+let id = urlParams.get('id');
+let titreParam = urlParams.get('titre') || urlParams.get('produit') || "";
+let prixParam = parseInt(urlParams.get('prix')) || 0;
+
+let produitData=null;
+let currentUser=null;
+
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser=user;
+  await chargerProduit();
+});
+
+async function chargerProduit(){
+  if(id){
+    try{
+      const snap = await getDoc(doc(db,"produits", id));
+      if(snap.exists()){
+        produitData=snap.data();
+        document.getElementById('pNom').innerText=produitData.produit||produitData.nom||titreParam;
+        document.getElementById('pPrix').innerText=(produitData.prix||prixParam).toLocaleString()+" FCFA";
+        document.getElementById('pTotal').innerText=(produitData.prix||prixParam).toLocaleString()+" FCFA";
+        document.getElementById('montantExact').innerText=(produitData.prix||prixParam).toLocaleString()+" FCFA";
+        document.getElementById('checkMontant').innerText=(produitData.prix||prixParam).toLocaleString();
+        document.getElementById('infoProd').innerText=(produitData.produit||"Produit")+" - Paiement via FARMCHAIN Escrow";
+        document.getElementById('nomClient').value=currentUser.email.split('@')[0];
+        return;
+      }
+    }catch(e){}
+  }
+  // fallback params Boss
+  document.getElementById('pNom').innerText=decodeURIComponent(titreParam||"Produit");
+  document.getElementById('pPrix').innerText=prixParam.toLocaleString()+" FCFA";
+  document.getElementById('pTotal').innerText=prixParam.toLocaleString()+" FCFA";
+  document.getElementById('montantExact').innerText=prixParam.toLocaleString()+" FCFA";
+  document.getElementById('checkMontant').innerText=prixParam.toLocaleString();
+  document.getElementById('infoProd').innerText=decodeURIComponent(titreParam)+" - Paiement Escrow";
+}
+
+const btn=document.getElementById('btnValider');
+const nomI=document.getElementById('nomClient');
+const telI=document.getElementById('telClient');
+const refI=document.getElementById('refFlooz');
+const checkI=document.getElementById('checkConfirm');
+
+function updateBtn(){
+  if(nomI.value.trim().length>=2 && telI.value.trim().length>=8 && refI.value.trim().length>=5 && checkI.checked){
+    btn.disabled=false; btn.innerText="✅ Envoyer pour vérification Boss";
+  }else{ btn.disabled=true; btn.innerText="⏳ Remplis tout + coche Boss"; }
+}
+nomI.addEventListener('input', updateBtn); telI.addEventListener('input', updateBtn); refI.addEventListener('input', updateBtn); checkI.addEventListener('change', updateBtn);
+
+btn.addEventListener('click', async ()=>{
+  let ref=refI.value.trim();
+  let nom=nomI.value.trim();
+  let tel=telI.value.trim();
+  let prixFinal = produitData?.prix || prixParam;
+
+  if(!confirm(`DERNIERE VERIF BOSS!\n\nTu confirmes avoir envoyé ${prixFinal}F sur 70 13 95 55?\nRef: ${ref}\nSi faux compte bloqué!`)) return;
+
+  btn.disabled=true; btn.innerText="Envoi Boss... ⏳";
+  document.getElementById('msg').innerText="";
+
+  try{
+    // anti-spam: max 3 en attente
+    const q = query(collection(db,"commandes"), where("telAcheteur","==",tel), where("statut","==","en_attente_verif"));
+    const snap = await getDocs(q);
+    if(snap.size>=3){ alert("⚠️ Tu as déjà 3 paiements en attente Boss! Attends Boss!"); btn.disabled=false; updateBtn(); return; }
+
+    const docRef = await addDoc(collection(db,"commandes"), {
+      idAnnonce: id||"",
+      produit: produitData?.produit || decodeURIComponent(titreParam),
+      prix: prixFinal,
+      vendeurUid: produitData?.uid || "",
+      vendeurEmail: produitData?.email || "",
+      acheteur: nom,
+      acheteurUid: currentUser.uid,
+      acheteurEmail: currentUser.email,
+      telAcheteur: tel,
+      referenceFlooz: ref,
+      statut: 'en_attente_verif',
+      date: serverTimestamp(),
+      tentatives: 1
+    });
+
+    alert(`⏳ ENVOYÉ BOSS!\n\nMerci ${nom}!\nCommande ${docRef.id}\nLe Boss vérifie ton Flooz ${ref}\nSi OK argent bloqué chez vendeur!`);
+    window.location.href="suivi-escrow.html?id="+docRef.id;
+
+  }catch(e){
+    document.getElementById('msg').innerText="Erreur Boss: "+e.message;
+    btn.disabled=false; updateBtn();
+  }
+});
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>

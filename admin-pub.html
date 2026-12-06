@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>ADMIN PUB</title>
+<script src="admin-auth.js"></script>
+<style>
+body{font-family:Arial;background:#F0F2F5;padding:15px;padding-bottom:90px}
+.card{background:white;padding:15px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn-o{background:#FF9800;color:white}.btn-v{background:#2E7D32;color:white}.btn-b{background:#1976D2;color:white}.btn-r{background:#D32F2F;color:white}
+.preview{padding:12px;border-radius:12px;color:white;display:flex;align-items:center;gap:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1 style="text-align:center;color:#2E7D32">🚀 PUBS FARMCHAIN</h1>
+
+<div class="card">
+<h3>📢 Bannière Pub</h3>
+<input id="b_titre" placeholder="Titre ex: Promo Engrais">
+<input id="b_desc" placeholder="Description ex: -20% ce week-end">
+<input id="b_emoji" placeholder="Emoji" value="🔥">
+<input type="color" id="b_couleur" value="#FF9800">
+<select id="b_duree"><option value="24">24h - 500F</option><option value="72">72h - 1200F</option><option value="168">7j - 2500F</option></select>
+<button class="btn-o" onclick="publierBanniere()">✅ Activer Bannière</button>
+<div id="previewBanniere"></div>
+<button class="btn-r" onclick="supprimerBanniere()">❌ Supprimer Bannière</button>
+</div>
+
+<div class="card">
+<h3>⭐ Booster Annonce</h3>
+<select id="selectAnnonce"></select>
+<select id="dureeBoost"><option value="24">24h - 500F</option><option value="72">72h - 1200F</option></select>
+<button class="btn-v" onclick="boosterSelection()">🚀 Activer Boost</button>
+<div id="listeBoost" style="margin-top:10px;font-size:12px"></div>
+</div>
+
+<div class="card">
+<h3>🔔 Notif à Tous</h3>
+<input id="push_titre" placeholder="Titre notif ex: Promo!">
+<textarea id="push_msg" placeholder="Message ex: Tomates dispo à Lomé"></textarea>
+<button class="btn-b" onclick="envoyerPushTous()">📨 Activer Notifications</button>
+<div id="logPush" style="font-size:12px;margin-top:10px"></div>
+</div>
+
+<a href="Admini.html" style="display:block;text-align:center;margin-top:15px;text-decoration:none;background:#222;color:white;padding:12px;border-radius:8px">← Retour QG Boss</a>
+
+<script>
+let annonces = JSON.parse(localStorage.getItem('mesAnnonces'))||[];
+let users = JSON.parse(localStorage.getItem('utilisateurs'))||[];
+
+function refreshSelect(){
+ let sel=document.getElementById('selectAnnonce');
+ if(annonces.length==0){sel.innerHTML='<option>Aucune annonce</option>';return;}
+ sel.innerHTML=annonces.map(a=>`<option value="${a.id}">${a.produit} - ${a.prix}F</option>`).join('');
+ let actives=annonces.filter(a=>a.sponsorise && (!a.expire || Date.now()<a.expire));
+ document.getElementById('listeBoost').innerHTML= actives.length? '<b>Boost actifs:</b><br>'+actives.map(a=>`⭐ ${a.produit}`).join('<br>') : 'Aucun boost';
+}
+refreshSelect();
+
+function publierBanniere(){
+ let titre=document.getElementById('b_titre').value||'Promo FARMCHAIN';
+ let desc=document.getElementById('b_desc').value||'Offre spéciale';
+ let emoji=document.getElementById('b_emoji').value||'🔥';
+ let couleur=document.getElementById('b_couleur').value;
+ let duree=parseInt(document.getElementById('b_duree').value);
+ let b={titre,desc,emoji,couleur,expire:Date.now()+duree*3600000};
+ localStorage.setItem('bannierePub', JSON.stringify(b));
+ document.getElementById('previewBanniere').innerHTML=`<div class="preview" style="background:${couleur}"><span style="font-size:25px">${emoji}</span><div><b>${titre}</b><div style="font-size:11px">${desc}</div></div></div>`;
+ alert('✅ Bannière activée Boss! Va voir index.html');
+}
+
+function supprimerBanniere(){ localStorage.removeItem('bannierePub'); document.getElementById('previewBanniere').innerHTML=''; alert('Bannière supprimée'); }
+
+function boosterSelection(){
+ let id=document.getElementById('selectAnnonce').value;
+ let duree=parseInt(document.getElementById('dureeBoost').value);
+ let idx=annonces.findIndex(a=>a.id==id);
+ if(idx==-1) return alert('Pas d\'annonce');
+ annonces[idx].sponsorise=true;
+ annonces[idx].expire=Date.now()+duree*3600000;
+ localStorage.setItem('mesAnnonces', JSON.stringify(annonces));
+ alert('✅ Boost activé! Annonce en 1er dans index.html');
+ refreshSelect();
+}
+
+function envoyerPushTous(){
+ let titre=document.getElementById('push_titre').value.trim();
+ let msg=document.getElementById('push_msg').value.trim();
+ if(!titre||!msg) return alert('Titre + message obligatoires Boss');
+ let ids=new Set();
+ users.forEach(u=>{if(u.id)ids.add(u.id);});
+ for(let k in localStorage){if(k.startsWith('notifications_')){ids.add(k.replace('notifications_',''));}}
+ let cur=JSON.parse(localStorage.getItem('utilisateurConnecte')); if(cur&&cur.id)ids.add(cur.id);
+ if(ids.size==0) ids.add('test-user'); // pour DEV
+ ids.forEach(uid=>{
+  let notifs=JSON.parse(localStorage.getItem('notifications_'+uid))||[];
+  notifs.unshift({texte:`${titre}: ${msg}`,date:Date.now()});
+  localStorage.setItem('notifications_'+uid, JSON.stringify(notifs));
+ });
+ document.getElementById('logPush').innerHTML=`✅ Envoyé à ${ids.size} comptes!<br>Va dans index.html > clique 🔔`;
+ alert('✅ Notifs activées Boss! '+ids.size+' clients notifiés');
+}
+</script>
+</body>
+</html>

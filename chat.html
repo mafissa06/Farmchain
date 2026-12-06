@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discussion - FARMCHAIN</title>
+<style>
+:root{--vert:#2E7D32;--gris:#F0F2F5} body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding-bottom:70px}.header{background:var(--vert);color:white;padding:12px 15px;position:fixed;top:0;width:100%;z-index:999;display:flex;align-items:center;gap:10px}.header a{color:white;text-decoration:none;font-size:20px}.header-info{flex:1}.header-nom{font-weight:bold;font-size:16px}.header-statut{font-size:11px;opacity:0.9}.avatar-header{width:40px;height:40px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;border:2px solid white}.chat-box{padding:80px 10px 10px 10px;height:calc(100vh - 140px);overflow-y:auto}.msg{max-width:75%;padding:8px 12px;border-radius:18px;margin:8px 0;clear:both;font-size:14px;word-break:break-word}.msg-moi{background:var(--vert);color:white;float:right;border-bottom-right-radius:4px}.msg-lui{background:white;float:left;border-bottom-left-radius:4px}.msg img,.msg video{width:100%;border-radius:12px;margin-top:5px;max-height:250px;object-fit:cover}.msg-heure{font-size:10px;color:#999;margin-top:4px;text-align:right}.input-area{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px;display:flex;gap:8px;border-top:1px solid #ddd;align-items:center}.input-area input{flex:1;padding:12px;border:1px solid #ddd;border-radius:25px;outline:none}.btn-attach{font-size:22px;background:var(--gris);border:none;width:45px;height:45px;border-radius:50%;cursor:pointer}.input-area button.send{background:var(--vert);color:white;border:none;width:45px;height:45px;border-radius:50%;font-size:20px;cursor:pointer}#fileInput{display:none}
+</style>
+</head>
+<body>
+<div class="header"><a href="messages.html">←</a><div class="avatar-header" id="avatarHeader">👤</div><div class="header-info"><div class="header-nom" id="nomChat">Discussion Boss</div><div class="header-statut" id="statutChat">Chargement...</div></div></div>
+<div class="chat-box" id="chatBox">Chargement Boss... ⏳</div>
+<div class="input-area">
+<button class="btn-attach" onclick="document.getElementById('fileInput').click()">📎</button>
+<input type="file" id="fileInput" accept="image/*,video/*">
+<input type="text" id="inputMsg" placeholder="Écrire un message Boss...">
+<button class="send" onclick="envoyerMsg()">➤</button>
+</div>
+
+<script type="module">
+import { auth, db, doc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, onAuthStateChanged, updateDoc } from './firebase.js';
+
+let currentUser=null;
+let convId = new URLSearchParams(window.location.search).get('id');
+if(!convId){ window.location.href="messages.html"; }
+
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser=user;
+  chargerHeader();
+  ecouterMessages();
+});
+
+async function chargerHeader(){
+  let snap=await getDoc(doc(db,"conversations", convId));
+  if(!snap.exists()){ document.getElementById('chatBox').innerHTML="Conversation introuvable Boss"; return; }
+  let conv=snap.data();
+  let autreNom = conv.nomAutre?.[currentUser.uid] || 'Vendeur';
+  document.getElementById('nomChat').innerText=autreNom;
+  document.getElementById('statutChat').innerText=`à propos de: ${conv.produitNom||''} • Firebase 🔥`;
+  document.getElementById('avatarHeader').innerText=autreNom.charAt(0).toUpperCase();
+}
+
+let unsub=null;
+function ecouterMessages(){
+  if(unsub) unsub();
+  const q = query(collection(db,"conversations", convId, "messages"), orderBy("date","asc"));
+  unsub = onSnapshot(q, snap=>{
+    let html="";
+    snap.forEach(d=>{
+      let m=d.data();
+      let isMe = m.senderUid===currentUser.uid;
+      let classe = isMe? 'msg-moi' : 'msg-lui';
+      let contenu="";
+      if(m.txt) contenu+=`${m.txt}<br>`;
+      if(m.type==='image') contenu+=`<img src="${m.fichier}">`;
+      if(m.type==='video') contenu+=`<video src="${m.fichier}" controls></video>`;
+      let heure = m.date?.toDate? m.date.toDate().toLocaleTimeString().slice(0,5) : '';
+      html+=`<div class="msg ${classe}">${contenu}<div class="msg-heure">${heure}</div></div>`;
+    });
+    document.getElementById('chatBox').innerHTML=html||"<p style='text-align:center;color:#999;padding:20px'>Dis bonjour Boss 👋</p>";
+    document.getElementById('chatBox').scrollTop=document.getElementById('chatBox').scrollHeight;
+  });
+}
+
+window.envoyerMsg=async function(){
+  let txt=document.getElementById('inputMsg').value.trim();
+  if(!txt) return;
+  document.getElementById('inputMsg').value='';
+  await addDoc(collection(db,"conversations", convId, "messages"), {
+    txt: txt,
+    senderUid: currentUser.uid,
+    senderEmail: currentUser.email,
+    date: serverTimestamp()
+  });
+  await updateDoc(doc(db,"conversations", convId), { lastMsg: txt, lastUpdate: serverTimestamp() });
+}
+
+document.getElementById('inputMsg').addEventListener('keyup', e=>{ if(e.key==='Enter') envoyerMsg(); });
+
+// Fichiers Boss image/video
+document.getElementById('fileInput').onchange=async function(e){
+  let file=e.target.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=async function(ev){
+    let type=file.type.startsWith('image/')?'image':'video';
+    let data=ev.target.result;
+    // compress image si besoin
+    if(type==='image'){
+      let img=new Image();
+      img.onload=async function(){
+        let canvas=document.createElement('canvas');
+        let max=600; let w=img.width,h=img.height;
+        if(w>h){ if(w>max){ h=h*max/w; w=max; } } else { if(h>max){ w=w*max/h; h=max; } }
+        canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        data=canvas.toDataURL('image/jpeg',0.6);
+        await addDoc(collection(db,"conversations", convId, "messages"), { txt: '', type: type, fichier: data, senderUid: currentUser.uid, date: serverTimestamp() });
+        await updateDoc(doc(db,"conversations", convId), { lastMsg: type==='image'?'📷 Photo':'🎥 Vidéo', lastUpdate: serverTimestamp() });
+      }
+      img.src=ev.target.result;
+      return;
+    }
+    await addDoc(collection(db,"conversations", convId, "messages"), { txt: '', type: type, fichier: data, senderUid: currentUser.uid, date: serverTimestamp() });
+  }
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>

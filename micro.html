@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demande - FARMCHAIN</title>
+<style>
+:root{--vert:#2E7D32;--gris:#F0F2F5} body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding:15px}.header{background:var(--vert);color:white;padding:15px;text-align:center;font-size:18px;font-weight:bold}.btn-micro{width:150px;height:150px;border-radius:50%;background:var(--vert);border:none;color:white;font-size:50px;margin:30px auto;display:block;box-shadow:0 5px 20px rgba(46,125,50,0.4)}.btn-micro:active{transform:scale(0.9)}.input-box{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:2px solid #ddd;box-sizing:border-box;font-size:15px}textarea{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px}.btn-publier{width:100%;background:var(--vert);color:white;border:none;padding:15px;border-radius:10px;font-size:16px;font-weight:bold;margin-top:15px;cursor:pointer}.btn-publier:disabled{background:#999}
+</style>
+</head>
+<body>
+<div class="header">🎤 Demande Vocale Firebase</div>
+<p style="text-align:center;margin:15px 0">Appuie et dis: "Je cherche 50kg de riz à Lomé" Boss</p>
+<input type="text" id="inputNom" class="input-box" placeholder="Ton nom complet Boss">
+<input type="tel" id="inputTel" class="input-box" placeholder="WhatsApp: 90 12 34 56">
+<button class="btn-micro" onclick="dicteeDemande()">🎤</button>
+<textarea id="resultat" rows="4" placeholder="Ta demande va s'afficher ici Boss..."></textarea>
+<button class="btn-publier" id="btnPub" onclick="publierDemande()">Publier la demande Boss</button>
+<div id="msg" style="text-align:center;margin-top:10px;font-size:13px"></div>
+
+<script type="module">
+import { auth, db, collection, addDoc, serverTimestamp, onAuthStateChanged } from './firebase.js';
+
+let currentUser=null;
+onAuthStateChanged(auth, user=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser=user;
+  document.getElementById('inputNom').value=user.email.split('@')[0];
+});
+
+window.dicteeDemande=function(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    let texte=prompt("🎤 Micro non dispo Boss! Tape ta demande:\nEx: Je cherche 50kg de riz à Lomé");
+    if(texte) document.getElementById('resultat').value=texte;
+    return;
+  }
+  const micro=new SpeechRecognition();
+  micro.lang="fr-FR";
+  micro.start();
+  document.getElementById('msg').innerText="🎤 Parle maintenant Boss...";
+  micro.onresult=e=>{ document.getElementById('resultat').value=e.results[0][0].transcript; document.getElementById('msg').innerText="✅ Capté Boss!"; }
+  micro.onerror=()=>{ document.getElementById('msg').innerText="⚠️ Micro bloqué Boss, tape à la main"; }
+}
+
+window.publierDemande=async function(){
+  let nom=document.getElementById('inputNom').value.trim();
+  let tel=document.getElementById('inputTel').value.trim();
+  let texte=document.getElementById('resultat').value.trim();
+  let btn=document.getElementById('btnPub');
+  let msg=document.getElementById('msg');
+
+  if(!nom||!tel){ msg.innerText="⚠️ Nom + Numéro Boss"; return; }
+  if(!texte){ msg.innerText="⚠️ Dictée ou tape ta demande Boss"; return; }
+
+  btn.disabled=true; btn.innerText="Publication Boss... ⏳";
+  try{
+    await addDoc(collection(db,"demandes"), {
+      nom: nom,
+      tel: tel,
+      texte: texte,
+      ville: localStorage.getItem('ville')||"Togo",
+      pays: localStorage.getItem('pays')||"Togo",
+      uid: currentUser.uid,
+      email: currentUser.email,
+      date: serverTimestamp(),
+      dateStr: new Date().toLocaleDateString()
+    });
+    alert("✅ Demande publiée Boss! Les vendeurs vont te contacter Boss!");
+    window.location.href="communautés.html";
+  }catch(e){
+    msg.innerText="Erreur Boss: "+e.message;
+    btn.disabled=false; btn.innerText="Publier la demande Boss";
+  }
+}
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academy - FARMCHAIN</title>
+<style>
+:root{--bleu:#1976D2;--vert:#2E7D32;--gris:#F0F2F5;--orange:#FF9800}
+body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding-bottom:20px}
+.header{background:var(--bleu);color:white;padding:15px;text-align:center;font-weight:bold;position:sticky;top:0;z-index:10}
+.cours{background:white;margin:10px;border-radius:12px;padding:15px;display:flex;gap:15px;box-shadow:0 2px 5px rgba(0,0,0,0.05)}
+.cours-img{width:80px;height:80px;border-radius:12px;background:#E3F2FD;display:flex;align-items:center;justify-content:center;font-size:40px}
+.btn{border:none;padding:10px 15px;border-radius:8px;font-weight:bold;cursor:pointer;color:white;width:100%;margin-top:8px}
+.btn-payer{background:var(--vert)}
+.btn-acceder{background:var(--bleu)}
+.btn-attente{background:var(--orange);cursor:default}
+</style>
+</head>
+<body>
+<div class="header">🎓 FARMCHAIN ACADEMY</div>
+<div id="listeCours"></div>
+
+<script type="module">
+import { auth, db, collection, query, where, onSnapshot, addDoc, onAuthStateChanged } from './firebase.js';
+
+let cours = [];
+let demandesUser = [];
+let currentUser = null;
+
+onAuthStateChanged(auth, (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser = user;
+  chargerCours();
+  chargerDemandes();
+});
+
+function chargerCours(){
+  // Boss: collection "cours" dans Firebase Boss - crée-la Boss
+  onSnapshot(collection(db, "cours"), (snap)=>{
+    cours = [];
+    snap.forEach(d=>{
+      let data = d.data();
+      data.id = d.id;
+      // garde id numérique si existe Boss sinon id doc Boss
+      data.idOriginal = data.idOriginal || d.id;
+      cours.push(data);
+    });
+    afficher();
+  });
+}
+
+function chargerDemandes(){
+  const q = query(collection(db, "academyDemandes"), where("userId","==", currentUser.uid));
+  onSnapshot(q, (snap)=>{
+    demandesUser = [];
+    snap.forEach(d=>{ demandesUser.push(d.data()); });
+    afficher();
+  });
+}
+
+function aAcces(coursId){
+  return demandesUser.find(d=> (d.coursId==coursId || d.coursId==coursId.toString()) && d.statut==='valide');
+}
+
+function estEnAttente(coursId){
+  return demandesUser.find(d=> (d.coursId==coursId || d.coursId==coursId.toString()) && d.statut==='attente');
+}
+
+function afficher(){
+  let div = document.getElementById('listeCours');
+  if(cours.length===0){
+    div.innerHTML=`<div style="text-align:center;padding:40px">Aucun cours<br>Va sur admin2.html pour ajouter</div>`;
+    return;
+  }
+  let html="";
+  cours.forEach(c=>{
+    let valide = aAcces(c.id) || aAcces(c.idOriginal) || c.prix==0;
+    let attente = estEnAttente(c.id) || estEnAttente(c.idOriginal);
+    let btn = "";
+    if(valide){
+      btn = `<button class="btn btn-acceder" onclick="acceder('${c.id}')">▶️ Accéder au cours</button>`;
+    }else if(attente){
+      btn = `<div class="btn btn-attente" style="text-align:center">⏳ En attente validation Boss<br><span style="font-size:11px">Paye Flooz 70 13 95 55</span></div>`;
+    }else{
+      btn = `<button class="btn btn-payer" onclick="demanderAcces('${c.id}')">💳 S'inscrire - ${c.prix==0?'GRATUIT':c.prix.toLocaleString()+' FCFA'}</button>`;
+    }
+    html+=`<div class="cours">
+      <div class="cours-img">🎓</div>
+      <div style="flex:1">
+        <b>${c.titre}</b><br><span style="font-size:12px;color:#65676B">Par ${c.auteur}</span>
+        <div style="color:var(--vert);font-weight:bold;margin:5px 0">${c.prix==0?'GRATUIT':c.prix.toLocaleString()+' FCFA'}</div>
+        ${btn}
+      </div>
+    </div>`;
+  });
+  div.innerHTML=html;
+}
+
+window.demanderAcces = async function(id){
+  let c = cours.find(x=>x.id==id);
+  if(!c) return;
+  if(demandesUser.find(d=> (d.coursId==id || d.coursId==c.idOriginal) && d.statut!=='refuse')){
+    alert("⏳ Déjà demandé Boss! Attends validation.");
+    return;
+  }
+  let message = `🎓 ACADEMY FARMCHAIN%0AJe veux cours: ${c.titre}%0A💰 Prix: ${c.prix} FCFA%0A👤 Email: ${currentUser.email}%0A🆔 UID: ${currentUser.uid}%0ACoursID: ${c.id}%0A%0AJ'ai fait le depot Flooz au 70 13 95 55`;
+  window.open(`https://wa.me/22870139555?text=${message}`,'_blank');
+
+  try{
+    await addDoc(collection(db, "academyDemandes"), {
+      userId: currentUser.uid,
+      userNom: currentUser.email.split('@')[0],
+      userEmail: currentUser.email,
+      coursId: c.id,
+      titre: c.titre,
+      prix: c.prix,
+      statut: "attente",
+      date: Date.now()
+    });
+    alert("✅ Demande envoyée Firebase Boss! Paye Flooz 70 13 95 55 et envoie capture. Boss va valider!");
+  }catch(e){
+    alert(e.message);
+  }
+}
+
+window.acceder = function(id){
+  window.location.href="lecon.html?id="+id;
+}
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>QG BOSS</title>
+<style>
+ body{font-family:Arial;background:#111;color:white;padding:15px}
+ .header{background:#2E7D32;padding:20px;border-radius:16px;text-align:center}
+ .btn{display:block;background:#2E7D32;color:white;padding:16px;margin:12px 0;border-radius:12px;text-align:center;text-decoration:none;font-weight:bold}
+ .btn-o{background:#FF9800}
+ .btn-b{background:#1976D2}
+ .btn-r{background:#333}
+ .stat{display:inline-block;width:48%;background:#222;padding:10px;border-radius:10px;text-align:center;margin:1%}
+ .card{background:#222;margin:10px 0;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+ .btn-mini{padding:8px 12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="header"><h1>👑 QG FARMCHAIN</h1><p>Boss only - Code 70139555</p></div>
+<div>
+ <div class="stat"><b id="nbU">0</b><br>Users</div>
+ <div class="stat"><b id="nbA">0</b><br>Annonces</div>
+</div>
+<div style="margin-top:20px;background:#222;padding:15px;border-radius:12px">
+ <h3>🚀 VALIDATION BOOST 500F</h3>
+ <div id="listeBoost"></div>
+</div>
+
+<a href="admin.html" class="btn">🛡️ admln.html - Contrôle Total</a>
+<a href="admin2.html" class="btn btn-b">🎓 admin2.html - Cours Academy</a>
+<a href="admin-pub.html" class="btn btn-o">🚀 admin-pub.html - Pubs & Boost</a>
+<a href="index.html" class="btn btn-r">← Accueil</a>
+<button onclick="deconnecterQG()" style="width:100%;padding:12px;background:#D32F2F;color:white;border:none;border-radius:10px;margin-top:15px">🚪 Déconnexion QG</button>
+
+<script>
+// === 🔐 SÉCURITÉ QG BOSS - INTRUS DEHORS ===
+const CODE_BOSS = "70139555";
+if(localStorage.getItem('adminiAuth') !== "ok"){
+ let code = prompt("🔐 CODE QG BOSS:");
+ if(code !== CODE_BOSS){
+  alert("❌ Code faux! Accès refusé!");
+  window.location.href = "index.html";
+ }else{
+  localStorage.setItem('adminiAuth', "ok");
+ }
+}
+function deconnecterQG(){
+ localStorage.removeItem('adminiAuth');
+ localStorage.removeItem('sessionAdmin');
+ localStorage.removeItem('isBoss');
+ // on garde utilisateurConnecte pour rester connecté à Farmchain
+ location.href='index.html';
+}
+
+// === STATS ===
+document.getElementById('nbU').innerText=(JSON.parse(localStorage.getItem('utilisateurs'))||[]).length;
+document.getElementById('nbA').innerText=(JSON.parse(localStorage.getItem('mesAnnonces'))||[]).length;
+
+function chargerBoost(){
+ let annonces=JSON.parse(localStorage.getItem('mesAnnonces'))||[];
+ let div=document.getElementById('listeBoost');
+ if(annonces.length==0){div.innerHTML="Aucune annonce";return;}
+ let html="";
+ annonces.forEach(a=>{
+  let actif=a.sponsorise && a.expire && a.expire>Date.now();
+  let reste=actif?Math.round((a.expire-Date.now())/3600000)+'h restant':'Non boosté';
+  html+=`<div class="card"><div><b>${a.produit || a.titre || a.nom || 'Annonce #'+a.id}</b><br><span style="font-size:12px;color:#aaa">${reste} - ${a.prix}F</span></div> ${actif?`<button class="btn-mini" style="background:#D32F2F;color:white" onclick="retirerBoost(${a.id})">Retirer</button>`:`<button class="btn-mini" style="background:#FF9800;color:white" onclick="validerBoost(${a.id})">Valider 500F</button>`} </div>`;
+ });
+ div.innerHTML=html;
+}
+function validerBoost(id){
+ if(!confirm("Confirmer réception 500F Flooz 70 13 95 55 pour annonce "+id+" ?")) return;
+ let annonces=JSON.parse(localStorage.getItem('mesAnnonces'))||[];
+ let a=annonces.find(x=>x.id==id);
+ if(a){a.sponsorise=true;a.expire=Date.now()+24*60*60*1000;localStorage.setItem('mesAnnonces',JSON.stringify(annonces));chargerBoost();alert("✅ BOOST ACTIVÉ 24H!");}
+}
+function retirerBoost(id){
+ let annonces=JSON.parse(localStorage.getItem('mesAnnonces'))||[];
+ let a=annonces.find(x=>x.id==id);
+ if(a){a.sponsorise=false;delete a.expire;localStorage.setItem('mesAnnonces',JSON.stringify(annonces));chargerBoost();}
+}
+chargerBoost();
+setInterval(()=>{chargerBoost();}, 60000);
+</script>
+</body>
+</html>

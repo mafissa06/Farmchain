@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Déposer - FARMCHAIN</title>
+<style>
+:root{--vert:#2E7D32;--gris:#F0F2F5}
+body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding-bottom:70px}
+.header{background:var(--vert);color:white;padding:15px;display:flex;align-items:center;gap:10px}
+.header a{color:white;text-decoration:none;font-size:20px}
+.choix-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 15px;
+margin:20px;
+}
+.choix-card {
+background: white;
+padding: 25px 15px;
+border-radius: 12px;
+text-align: center;
+text-decoration: none;
+color: #333;
+box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+cursor:pointer
+}
+.choix-icon {
+font-size: 40px;
+}
+.choix-titre {
+font-weight: bold;
+font-size: 16px;
+margin-top: 8px;
+color: var(--vert);
+}
+/* NAV PRO - SEUL AJOUT BOSS */
+.bottom-nav{
+position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;
+padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000;
+box-shadow:0 -2px 10px rgba(0,0,0,0.08);
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;font-weight:500;flex:1}
+.nav-item.active{color:#2E7D32}
+.nav-item svg{width:26px;height:26px}
+.nav-live{position:relative}
+.nav-live::after{content:'';position:absolute;top:-1px;right:12px;width:8px;height:8px;background:#FF0000;border-radius:50%;border:2px solid white}
+</style>
+</head>
+<body>
+<div class="header">
+<a href="index.html">←</a>
+<h1>Déposer une annonce 📦</h1>
+</div>
+<main>
+<p style="margin:20px">Comment veux-tu déposer ton produit?</p>
+<div class="choix-grid">
+<a href="vendre.html" class="choix-card">
+<div class="choix-icon">📝</div>
+<div class="choix-titre">Vendre</div>
+<div style="font-size:12px; color:#65676B;">Remplir le formulaire</div>
+</a>
+<div onclick="vendreAuMicro()" class="choix-card">
+<div class="choix-icon">🎤</div>
+<div class="choix-titre">Vendre au Micro</div>
+<div style="font-size:12px; color:#65676B;">Parle ou Tape</div>
+</div>
+</div>
+</main>
+
+<!-- NAV PRO - SEUL REMPLACEMENT BOSS -->
+<div class="bottom-nav">
+<a href="index.html" class="nav-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+<span>Accueil</span>
+</a>
+<a href="communautés.html" class="nav-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="18" cy="10" r="2"/><path d="M16 20a4 4 0 0 1 5 0"/></svg>
+<span>Communautés</span>
+</a>
+<a href="deposer.html" class="nav-item active">
+<svg viewBox="0 0 24 24" fill="#2E7D32"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+<span>Vendre</span>
+</a>
+<a href="profil.html" class="nav-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+<span>Profil</span>
+</a>
+</div>
+
+<script>
+function vendreAuMicro() {
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+// SI LE MICRO MARCHE
+if (SpeechRecognition) {
+const micro = new SpeechRecognition();
+micro.lang = "fr-FR";
+micro.continuous = false;
+micro.start();
+micro.onresult = function(event) {
+let texte = event.results[0][0].transcript;
+traiterTexte(texte);
+}
+micro.onerror = function(){
+// SI MICRO BLOQUÉ → ON PASSE EN MODE TYPÉ
+modeTaper();
+}
+// Si après 3s rien ne se passe, on propose de taper
+setTimeout(()=>{
+if(!micro) modeTaper();
+}, 3000);
+} else {
+// SI PAS DE MICRO DU TOUT
+modeTaper();
+}
+}
+// PLAN B: BOÎTE POUR TAPER
+function modeTaper(){
+let texte = prompt("🎤 Micro bloqué!\nTape ton annonce ici:\n\nEx: Je vends 10 sacs de maïs à 20000 FCFA à Lomé");
+if(texte){
+traiterTexte(texte);
+}
+}
+// FONCTION COMMUNE
+function traiterTexte(texte){
+console.log("Texte capturé:", texte);
+let data = decouperAnnonce(texte);
+localStorage.setItem('annonceVocale', JSON.stringify(data));
+window.location.href = 'vendre.html';
+}
+// FONCTION QUI DÉCOUPE LA VOIX EN JSON
+function decouperAnnonce(texte){
+texte = texte.toLowerCase();
+let produit = texte.match(/de (.*?)( à| pour|$)/)?.[1] || "";
+let prix = texte.match(/(\d+)( |)fcfa|(\d+)( |)francs/)?.[1] || texte.match(/(\d+)/)?.[1] || "";
+let quantite = texte.match(/(\d+)(kg|sac|tête|litre)/)?.[0] || "";
+let ville = texte.match(/à (.*)$/)?.[1] || "";
+return {
+produit: produit.trim(),
+prix: prix,
+quantite: quantite,
+ville: ville.trim(),
+description: texte
+};
+}
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>

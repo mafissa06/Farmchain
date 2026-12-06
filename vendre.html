@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendre - FARMCHAIN Fix</title>
+<style>
+:root{--vert:#2E7D32;--gris:#F0F2F5} body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding:15px;padding-bottom:80px}.header{background:var(--vert);color:white;padding:15px;display:flex;align-items:center;gap:10px;margin:-15px -15px 15px -15px}.container{background:white;padding:20px;border-radius:12px} input,textarea{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;margin-bottom:10px;box-sizing:border-box}.photo-preview{width:100%;height:200px;border:2px dashed #2E7D32;border-radius:10px;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;cursor:pointer;background-color:#E8F5E9}.btn-valider{width:100%;background:var(--vert);color:white;border:none;padding:15px;border-radius:10px;font-size:16px;font-weight:bold;margin-top:20px;cursor:pointer}.btn-valider:disabled{background:#999}.profil-info{background:#E8F5E9;padding:10px;border-radius:8px;margin-bottom:15px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000}.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;flex:1}.nav-item.active{color:#2E7D32}.nav-item svg{width:26px;height:26px}.nav-live{position:relative}.nav-live::after{content:'';position:absolute;top:-1px;right:12px;width:8px;height:8px;background:#FF0000;border-radius:50%;border:2px solid white}
+</style>
+</head>
+<body>
+<div class="header"><a href="index.html" style="color:white;text-decoration:none;font-size:20px">←</a><h1 style="margin:0;font-size:18px">Déposer produit</h1></div>
+<div class="container">
+<div class="profil-info" id="infoProfil">Chargement... ⏳</div>
+
+<div class="photo-preview" id="preview"><span id="photoSpan">📷 Ajoutez photo</span></div>
+<input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;">
+
+<input type="text" id="produit" placeholder="Nom du produit *">
+<input type="text" id="quantite" placeholder="Quantité * ex: 50kg">
+<input type="number" id="prix" placeholder="Prix *">
+<input type="text" id="ville" placeholder="Ville *">
+<textarea id="description" placeholder="Descriptions"></textarea>
+
+<button class="btn-valider" id="btnPublier">🚀 Publier l'annonce</button>
+<p id="msg" style="text-align:center;font-size:13px;margin-top:10px"></p>
+</div>
+
+<div class="bottom-nav">
+<a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span></a>
+<a href="communautés.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="18" cy="10" r="2"/><path d="M16 20a4 4 0 0 1 5 0"/></svg><span>Communautés</span></a>
+<a href="deposer.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="#2E7D32"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><span>Vendre</span></a>
+<a href="profil.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Profil</span></a>
+</div>
+
+<script type="module">
+import { auth, db, collection, addDoc, serverTimestamp, onAuthStateChanged, doc, getDoc } from './firebase.js';
+
+let photoBase64 = "";
+let currentUser = null;
+
+const infoProfil = document.getElementById('infoProfil');
+const preview = document.getElementById('preview');
+const photoInput = document.getElementById('photoInput');
+const photoSpan = document.getElementById('photoSpan');
+const btnPublier = document.getElementById('btnPublier');
+
+// FIX 1: Photo cadre qui répond Boss - 2 méthodes Boss
+preview.addEventListener('click', ()=> photoInput.click());
+preview.addEventListener('touchstart', ()=> photoInput.click(), {passive:true});
+
+// PROTECTION LOGIN
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){ window.location.href="login.html"; return; }
+  currentUser=user;
+  infoProfil.innerHTML=`✅ Publié par: <b>${user.email.split('@')[0]}</b> - ${user.email} Firebase Boss`;
+  document.getElementById('ville').value = localStorage.getItem('ville') || 'Lomé';
+});
+
+// FIX 2: Photo compression Boss
+photoInput.addEventListener('change', function(e){
+  let file=e.target.files[0];
+  if(!file) return;
+  console.log("Photo choisie:", file.name);
+  let reader=new FileReader();
+  reader.onload=function(event){
+    let img=new Image();
+    img.onload=function(){
+      let canvas=document.createElement('canvas');
+      let ctx=canvas.getContext('2d');
+      let max=600;
+      let w=img.width, h=img.height;
+      if(w>h){ if(w>max){ h=h*max/w; w=max; } } else { if(h>max){ w=w*max/h; h=max; } }
+      canvas.width=w; canvas.height=h;
+      ctx.drawImage(img,0,0,w,h);
+      photoBase64=canvas.toDataURL('image/jpeg',0.5);
+      preview.style.backgroundImage=`url('${photoBase64}')`;
+      photoSpan.style.display='none';
+      document.getElementById('msg').innerText='✅ Photo prête Boss!';
+      console.log("Photo OK Boss");
+    };
+    img.src=event.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// FIX 3: Bouton publier qui répond Boss - addEventListener Boss
+btnPublier.addEventListener('click', async function(){
+  if(!currentUser){ alert("Connecte-toi Boss!"); return location.href="login.html"; }
+  let produit=document.getElementById('produit').value.trim();
+  let prix=document.getElementById('prix').value;
+  let quantite=document.getElementById('quantite').value.trim();
+  let ville=document.getElementById('ville').value.trim();
+  let desc=document.getElementById('description').value.trim();
+
+  if(!produit||!prix||!quantite||!ville||!photoBase64){
+    alert("⚠️ Remplis tous les champs * et ajoute photo Boss 🙏");
+    return;
+  }
+
+  btnPublier.disabled=true;
+  btnPublier.innerText="Publication... ⏳";
+
+  try{
+    let paysDetecte=localStorage.getItem('pays')||'Togo';
+    await addDoc(collection(db,"produits"),{
+      produit: produit, nom: produit, prix: parseInt(prix), quantite, ville, pays: paysDetecte,
+      photo: photoBase64, image: photoBase64, description: desc,
+      uid: currentUser.uid, email: currentUser.email, nomVendeur: currentUser.email.split('@')[0],
+      date: serverTimestamp(), createdAt: Date.now(), sponsorise:false, vues:0
+    });
+    document.getElementById('msg').innerText='✅ Publié  🔥';
+    alert("✅ Annonce publiée ! Elle apparaît dans Accueil!");
+    window.location.href="index.html";
+  }catch(e){
+    console.error(e);
+    alert("Erreur Boss: "+e.message);
+    btnPublier.disabled=false;
+    btnPublier.innerText="🚀 Publier l'annonce";
+  }
+});
+
+// aussi support onclick pour ancien code Boss
+window.publierAnnonce = ()=> btnPublier.click();
+</script>
+<script type="module" src="trad-global.js"></script>
+</body>
+</html>
