@@ -1,81 +1,84 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Profil Vendeur - FARMCHAIN</title>
 <style>
-:root{--vert:#2E7D32;--gris:#F0F2F5} body{margin:0;font-family:'Segoe UI',Arial;background:var(--gris);padding-bottom:90px}.header{background:var(--vert);color:white;padding:12px 15px;display:flex;align-items:center;gap:10px}.avatar{width:90px;height:90px;border-radius:50%;background:white;color:var(--vert);display:flex;align-items:center;justify-content:center;font-size:40px;margin:15px auto;border:3px solid white;background-size:cover}.card{background:white;margin:10px;padding:15px;border-radius:12px}.btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}.btn-vert{background:var(--vert);color:white}.btn-wa{background:#25D366;color:white}.annonce{border-bottom:1px solid #eee;padding:10px 0;display:flex;justify-content:space-between;cursor:pointer}
+:root{--vert:#2E7D32;--gris:#F0F2F5}
+body{margin:0;font-family:'Segoe UI',Arial;background:var(--gris);padding-bottom:90px}
+.header{background:var(--vert);color:white;padding:12px 15px;display:flex;align-items:center;gap:10px}
+.avatar{width:90px;height:90px;border-radius:50%;background:white;color:var(--vert);display:flex;align-items:center;justify-content:center;font-size:40px;margin:15px auto;border:3px solid white;background-size:cover}
+.card{background:white;margin:10px;padding:15px;border-radius:12px}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}
+.btn-vert{background:var(--vert);color:white}
+.btn-wa{background:#25D366;color:white}
+.annonce{border-bottom:1px solid #eee;padding:10px 0;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
-<div class="header"><a href="javascript:history.back()" style="color:white;text-decoration:none">← Retour</a><b style="margin-left:15px">Profil Vendeur Firebase</b></div>
+<div class="header">
+ <a href="javascript:history.back()" style="color:white;text-decoration:none">← Retour</a>
+ <b style="margin-left:15px">Profil Vendeur</b>
+</div>
+
 <div style="background:var(--vert);color:white;text-align:center;padding:10px 15px 25px">
-<div id="avatar" class="avatar">👤</div>
-<h2 id="nom" style="margin:5px 0">Chargement Boss... ⏳</h2>
-<p id="ville" style="margin:0;opacity:0.9">📍 Togo</p>
-<span style="background:white;color:var(--vert);padding:4px 10px;border-radius:20px;font-size:12px;margin-top:8px;display:inline-block">✅ Vendeur Vérifié Firebase</span>
+ <div id="avatar" class="avatar">👤</div>
+ <h2 id="nom" style="margin:5px 0">Chargement...</h2>
+ <p id="ville" style="margin:0;opacity:0.9">📍 Togo</p>
+ <span style="background:white;color:var(--vert);padding:4px 10px;border-radius:20px;font-size:12px;margin-top:8px;display:inline-block">✅ Vendeur Vérifié Farmchain</span>
 </div>
+
 <div style="display:flex;gap:10px;margin:10px">
-<div style="flex:1;background:white;padding:12px;border-radius:12px;text-align:center"><b id="nbProd" style="color:var(--vert);font-size:18px">0</b><br><span style="font-size:11px">Produits</span></div>
-<div style="flex:1;background:white;padding:12px;border-radius:12px;text-align:center"><b id="nbVues" style="color:var(--vert);font-size:18px">0</b><br><span style="font-size:11px">Vues</span></div>
-<div style="flex:1;background:white;padding:12px;border-radius:12px;text-align:center"><b style="color:var(--vert);font-size:18px">5.0⭐</b><br><span style="font-size:11px">Note</span></div>
+ <div style="flex:1;background:white;padding:12px;border-radius:12px;text-align:center"><b id="nbProd" style="color:var(--vert);font-size:18px">0</b><br><span style="font-size:11px">Produits</span></div>
+ <div style="flex:1;background:white;padding:12px;border-radius:12px;text-align:center"><b id="nbVues" style="color:var(--vert);font-size:18px">0</b><br><span style="font-size:11px">Vues totales</span></div>
+ <div style="flex:1;background:white;padding:12px;border-radius:12px;text-align:center"><b style="color:var(--vert);font-size:18px">5.0⭐</b><br><span style="font-size:11px">Note</span></div>
 </div>
-<div class="card"><button class="btn btn-wa" onclick="contacter()">📱 Contacter WhatsApp</button><button class="btn btn-vert" onclick="voirTous()">📦 Voir tous ses produits</button></div>
-<div class="card"><b>📦 Ses produits Firebase</b><div id="liste" style="margin-top:10px">Chargement Boss... ⏳</div></div>
 
-<script type="module">
-import { db, doc, getDoc, collection, query, where, onSnapshot } from './firebase.js';
+<div class="card">
+ <button class="btn btn-wa" onclick="contacter()">📱 Contacter sur WhatsApp</button>
+ <button class="btn btn-vert" onclick="voirTous()">📦 Voir tous ses produits</button>
+</div>
 
-let id = new URLSearchParams(window.location.search).get('id'); // uid vendeur Boss
-let vendeurData=null;
+<div class="card">
+ <b>📦 Ses produits en vente</b>
+ <div id="liste" style="margin-top:10px">Chargement...</div>
+</div>
 
-if(!id){ document.getElementById('nom').innerText="ID manquant Boss"; }
+<script>
+let id = new URLSearchParams(window.location.search).get('id');
+let users = JSON.parse(localStorage.getItem('utilisateurs'))||[];
+let vendeur = users.find(u=>u.id==id) || JSON.parse(localStorage.getItem('utilisateurConnecte'));
 
-async function chargerVendeur(){
-  try{
-    let snap = await getDoc(doc(db,"users", id));
-    if(snap.exists()){
-      vendeurData=snap.data();
-      document.getElementById('nom').innerText=vendeurData.nom||vendeurData.email||'Vendeur Farmchain';
-      document.getElementById('ville').innerText='📍 '+(vendeurData.ville||'Togo')+' • '+(vendeurData.numero||vendeurData.tel||'')+' • '+(vendeurData.pays||'Togo');
-      if(vendeurData.photo){
-        document.getElementById('avatar').style.backgroundImage=`url('${vendeurData.photo}')`;
-        document.getElementById('avatar').innerText='';
-      }else{
-        document.getElementById('avatar').innerText=(vendeurData.nom||'V').charAt(0).toUpperCase();
-      }
-    }else{
-      document.getElementById('nom').innerText="Vendeur introuvable Boss";
-    }
-  }catch(e){ document.getElementById('nom').innerText="Erreur Boss: "+e.message; }
+if(vendeur){
+ document.getElementById('nom').innerText = vendeur.nom||'Vendeur Farmchain';
+ document.getElementById('ville').innerText = '📍 '+(vendeur.ville||'Togo')+' • '+ (vendeur.numero||'');
+ if(vendeur.photo){
+  document.getElementById('avatar').style.backgroundImage=`url('${vendeur.photo}')`;
+  document.getElementById('avatar').innerText='';
+ }else{
+  document.getElementById('avatar').innerText=(vendeur.nom||'V').charAt(0).toUpperCase();
+ }
 }
 
-function chargerProduits(){
-  const q = query(collection(db,"produits"), where("uid","==", id));
-  onSnapshot(q, snap=>{
-    let totalVues=0;
-    let annonces=[];
-    snap.forEach(d=>{ let data=d.data(); data.idDoc=d.id; annonces.push(data); totalVues+= (data.vues||0); });
-    document.getElementById('nbProd').innerText=annonces.length;
-    document.getElementById('nbVues').innerText=totalVues;
-    let div=document.getElementById('liste');
-    if(annonces.length===0){ div.innerHTML='<p style="color:#999">Aucun produit Boss</p>'; }
-    else{
-      div.innerHTML=annonces.map(a=>`<div class="annonce" onclick="location.href='details.html?id=${a.idDoc}'"><div><b>${a.produit||a.nom}</b><br><span style="font-size:12px;color:#666">${parseInt(a.prix).toLocaleString()} F • ${a.quantite||''} • 👁️ ${a.vues||0}</span></div><div style="color:var(--vert)">Voir →</div></div>`).join('');
-    }
-  });
+let annonces = JSON.parse(localStorage.getItem('mesAnnonces'))||[];
+let sesAnnonces = annonces.filter(a=>a.idVendeur==id);
+document.getElementById('nbProd').innerText=sesAnnonces.length;
+document.getElementById('nbVues').innerText=sesAnnonces.reduce((s,a)=>s+(a.vues||0),0);
+
+let div=document.getElementById('liste');
+if(sesAnnonces.length==0){div.innerHTML='<p style="color:#999">Aucun produit</p>'}
+else{
+ div.innerHTML=sesAnnonces.map(a=>`<div class="annonce" onclick="location.href='details.html?id=${a.id}'" style="cursor:pointer"><div><b>${a.produit}</b><br><span style="font-size:12px;color:#666">${parseInt(a.prix).toLocaleString()} F • ${a.quantite}</span></div><div style="color:var(--vert)">Voir →</div></div>`).join('');
 }
 
-chargerVendeur();
-chargerProduits();
-
-window.contacter=function(){
-  let tel = vendeurData?.numero || vendeurData?.tel || '22870139555';
-  let nom = vendeurData?.nom || 'Boss';
-  window.open(`https://wa.me/${tel.replace(/\D/g,'')}?text=${encodeURIComponent('Bonjour '+nom+', je viens de Farmchain Boss 🌾')}`,'_blank');
+function contacter(){
+ let tel = vendeur.numero||vendeur.telephone||'22870139555';
+ window.open(`https://wa.me/${tel.replace(/\D/g,'')}?text=${encodeURIComponent('Bonjour '+vendeur.nom+', je viens de Farmchain')}`,'_blank');
 }
-window.voirTous=function(){ document.getElementById('liste').scrollIntoView({behavior:'smooth'}); }
+function voirTous(){
+ document.getElementById('liste').scrollIntoView({behavior:'smooth'});
+}
 </script>
-<script type="module" src="trad-global.js"></script>
 </body>
 </html>
