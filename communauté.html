@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communautés - FARMCHAIN</title>
+<style>
+:root{--vert:#2E7D32;--gris:#F0F2F5;--bleu:#1976D2}
+body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding-bottom:80px}
+.header{background:var(--vert);color:white;padding:15px;text-align:center;font-size:18px;font-weight:bold;position:sticky;top:0;z-index:10}
+.post{background:white;margin:10px;border-radius:12px;padding:15px}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer}
+.avatar{width:40px;height:40px;border-radius:50%;background:#ddd;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.post-nom{font-weight:bold;color:var(--vert)}
+.post-date{font-size:12px;color:#65676B}
+.post-img,.post-video{width:100%;border-radius:10px;margin:10px 0;max-height:400px;cursor:pointer}
+.post-img:active,.post-video:active{opacity:0.8}
+.post-actions{display:flex;justify-content:space-around;margin-top:10px;padding-top:10px;border-top:1px solid #eee;color:#65676B;font-size:14px}
+.post-actions div{cursor:pointer}
+.post-actions div.active{color:var(--vert);font-weight:bold}
+.btn-new{position:fixed;bottom:90px;right:20px;background:var(--vert);color:white;border:none;width:50px;height:50px;border-radius:50%;font-size:24px;z-index:999}
+.badge-demande{background:var(--bleu);color:white;padding:2px 6px;border-radius:12px;font-size:10px;margin-left:5px}
+.btn-appel{background:var(--vert);color:white;padding:8px 15px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:10px;font-size:14px}
+.create-box{background:white;margin:10px;border-radius:12px;padding:12px}
+.create-top{display:flex;gap:10px;align-items:center}
+.create-input{flex:1;padding:12px;border:2px solid #eee;border-radius:25px;outline:none;background:#F0F2F5}
+.btn-publier{background:var(--vert);color:white;border:none;padding:10px 18px;border-radius:20px;font-weight:bold}
+.create-options{display:flex;gap:15px;margin-top:10px;padding-top:10px;border-top:1px solid #eee}
+.opt-btn{border:none;background:#F0F2F5;padding:8px 15px;border-radius:20px;font-size:14px;cursor:pointer}
+.opt-btn.active{background:#E8F5E9;color:var(--vert);font-weight:bold}
+.preview{margin-top:10px;position:relative;display:none}
+.preview img,.preview video{width:100%;border-radius:10px;max-height:300px}
+.remove-preview{position:absolute;top:5px;right:5px;background:red;color:white;border:none;width:30px;height:30px;border-radius:50%}
+.share-modal{position:fixed;bottom:0;left:0;right:0;background:white;border-radius:20px 20px 0 0;padding:20px;transform:translateY(100%);transition:0.3s;z-index:2000}
+.share-modal.show{transform:translateY(0)}
+.share-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;z-index:1999}
+.share-overlay.show{display:block}
+.share-option{display:flex;align-items:center;gap:15px;padding:12px;border-radius:10px;cursor:pointer}
+.share-icon{width:45px;height:45px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:white}
+.voirPlus{color:var(--vert);font-weight:bold;cursor:pointer}
+#viewModal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);display:none;align-items:center;justify-content:center;z-index:3000;flex-direction:column}
+#viewModal.show{display:flex}
+#viewModal img,#viewModal video{max-width:95%;max-height:85%;border-radius:12px}
+/* NAV PRO - SEUL AJOUT BOSS */
+.bottom-nav{
+position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;
+padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000;
+box-shadow:0 -2px 10px rgba(0,0,0,0.08);
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;font-weight:500;flex:1}
+.nav-item.active{color:#2E7D32}
+.nav-item svg{width:26px;height:26px}
+.nav-live{position:relative}
+.nav-live::after{content:'';position:absolute;top:-1px;right:12px;width:8px;height:8px;background:#FF0000;border-radius:50%;border:2px solid white}
+</style>
+</head>
+<body>
+<div class="header">Communautés FARMCHAIN</div>
+<div class="create-box">
+<div class="create-top">
+<div class="avatar" id="myAvatar"></div>
+<input type="text" id="inputQuoi" class="create-input" placeholder="Quoi de neuf?">
+<button class="btn-publier" onclick="publierDirect()">Publier</button>
+</div>
+<div class="preview" id="previewBox">
+<button class="remove-preview" onclick="retirerMedia()">✕</button>
+<img id="previewImg" style="display:none">
+<video id="previewVideo" controls style="display:none"></video>
+</div>
+<div class="create-options">
+<button class="opt-btn" id="btnPhoto" onclick="document.getElementById('inputPhoto').click()">📷 Photo</button>
+<button class="opt-btn" id="btnVideo" onclick="document.getElementById('inputVideo').click()">🎥 Vidéo</button>
+<input type="file" id="inputPhoto" accept="image/*" style="display:none" onchange="chargerPhoto(this)">
+<input type="file" id="inputVideo" accept="video/*" style="display:none" onchange="chargerVideo(this)">
+</div>
+</div>
+<div id="listePosts"></div>
+<div class="share-overlay" id="overlay" onclick="fermerShare()"></div>
+<div class="share-modal" id="modalShare">
+<div style="width:40px;height:5px;background:#ddd;border-radius:10px;margin:0 auto 15px"></div>
+<h3 style="margin:0 0 15px">📤 Partager</h3>
+<div class="share-option" onclick="partagerWhatsApp()"><div class="share-icon" style="background:#25D366">💬</div><div><b>WhatsApp</b></div></div>
+<div class="share-option" onclick="partagerFacebook()"><div class="share-icon" style="background:#1877F2">📘</div><div><b>Facebook</b></div></div>
+<div class="share-option" onclick="copierLien()"><div class="share-icon" style="background:#65676B">🔗</div><div><b>Copier le lien</b></div></div>
+<button onclick="fermerShare()" style="width:100%;padding:12px;margin-top:10px;border:none;background:#F0F2F5;border-radius:10px;font-weight:bold">Annuler</button>
+</div>
+<div id="viewModal" onclick="fermerView()">
+<div style="position:absolute;top:20px;right:20px;color:white;font-size:28px;cursor:pointer">✕</div>
+<div id="viewContent"></div>
+</div>
+<button class="btn-new" onclick="window.location.href='micro.html'">🎤</button>
+
+<!-- NAV PRO - SEUL REMPLACEMENT BOSS -->
+<div class="bottom-nav">
+<a href="index.html" class="nav-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+<span>Accueil</span>
+</a>
+<a href="communautés.html" class="nav-item active">
+<svg viewBox="0 0 24 24" fill="#2E7D32"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+<span>Communautés</span>
+</a>
+<a href="live.html" class="nav-item nav-live">
+<svg viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2"><circle cx="12" cy="12" r="3" fill="#FF0000"/><circle cx="12" cy="12" r="8" stroke-opacity="0.5"/><circle cx="12" cy="12" r="10" stroke-opacity="0.2"/></svg>
+<span style="color:#FF0000;font-weight:800">Live</span>
+</a>
+<a href="deposer.html" class="nav-item">
+<svg viewBox="0 0 24 24" fill="#333"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+<span>Vendre</span>
+</a>
+<a href="profil.html" class="nav-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+<span>Profil</span>
+</a>
+</div>
+
+<script>
+let user = JSON.parse(localStorage.getItem('utilisateurConnecte'));
+if(!user) window.location.href = "login.html";
+let posts = JSON.parse(localStorage.getItem('postsCommu')) || [];
+let demandes = JSON.parse(localStorage.getItem('mesDemandes')) || [];
+demandes.forEach(d => {
+posts.push({
+id: d.id,
+nom: d.nom,
+date: d.date,
+text: `🙏 DEMANDE: ${d.texte}`,
+img: "",
+video: "",
+likes: 0,
+liked: false,
+commentaires: [],
+tel: d.tel,
+type: "demande"
+});
+});
+posts.sort((a,b) => b.id - a.id);
+let mediaTemp = {img:"", video:""};
+function chargerPhoto(input){
+let file = input.files[0];
+if(!file) return;
+let reader = new FileReader();
+reader.onload = e => {
+mediaTemp.img = e.target.result;
+mediaTemp.video="";
+document.getElementById('previewImg').src = mediaTemp.img;
+document.getElementById('previewImg').style.display="block";
+document.getElementById('previewVideo').style.display="none";
+document.getElementById('previewBox').style.display="block";
+document.getElementById('btnPhoto').classList.add('active');
+};
+reader.readAsDataURL(file);
+}
+function chargerVideo(input){
+let file = input.files[0];
+if(!file) return;
+let reader = new FileReader();
+reader.onload = e => {
+mediaTemp.video = e.target.result;
+mediaTemp.img="";
+document.getElementById('previewVideo').src = mediaTemp.video;
+document.getElementById('previewVideo').style.display="block";
+document.getElementById('previewImg').style.display="none";
+document.getElementById('previewBox').style.display="block";
+document.getElementById('btnVideo').classList.add('active');
+};
+reader.readAsDataURL(file);
+}
+function retirerMedia(){
+mediaTemp={img:"",video:""};
+document.getElementById('previewBox').style.display="none";
+document.getElementById('btnPhoto').classList.remove('active');
+document.getElementById('btnVideo').classList.remove('active');
+}
+function publierDirect(){
+let texte = document.getElementById('inputQuoi').value.trim();
+if(!texte &&!mediaTemp.img &&!mediaTemp.video) return alert("Écris quelque chose Boss");
+let nouveau = {
+id:Date.now(),
+nom:user.nom,
+date:Date.now(),
+text:texte || (mediaTemp.img?"📷 Photo":"🎥 Vidéo"),
+img:mediaTemp.img,
+video:mediaTemp.video,
+likes:0,
+liked:false,
+commentaires:[],
+type:"post"
+};
+let stock = JSON.parse(localStorage.getItem('postsCommu')) || [];
+stock.push(nouveau);
+localStorage.setItem('postsCommu', JSON.stringify(stock));
+location.reload();
+}
+function voirProfil(nomVendeur){
+if(!nomVendeur || nomVendeur === "undefined" || nomVendeur === "null"){
+nomVendeur = user.nom || "Agriculteur FARMCHAIN";
+}
+let users = JSON.parse(localStorage.getItem('utilisateurs')) || [];
+let profil = users.find(u => u.nom === nomVendeur);
+if(!profil){
+profil = {
+nom: nomVendeur,
+photo: "",
+bio: "Membre FARMCHAIN 🌾\nPassionné d'agriculture",
+tel: "",
+ville: "Togo"
+};
+}
+localStorage.setItem('profilAvoir', JSON.stringify(profil));
+window.location.href = "profil-public.html";
+}
+function formatTemps(ts){
+if(!ts) return "À l'instant";
+if(typeof ts === 'string' && isNaN(ts)){
+if(ts==="À l'instant") return "Il y a 2h";
+return ts;
+}
+let diff = Date.now() - parseInt(ts);
+let s = Math.floor(diff/1000);
+if(s<60) return "À l'instant";
+let m = Math.floor(s/60);
+if(m<60) return `Il y a ${m} min`;
+let h = Math.floor(m/60);
+if(h<24) return `Il y a ${h}h`;
+let j = Math.floor(h/24);
+if(j===1) return "Hier";
+if(j<7) return `Il y a ${j}j`;
+return new Date(parseInt(ts)).toLocaleDateString();
+}
+function formatTexteVoirPlus(texte, id){
+if(!texte) return "";
+if(texte.length <= 150) return texte;
+let court = texte.substring(0,150);
+return `<span id="court-${id}">${court}... <span class="voirPlus" onclick="toggleVoir('${id}')">Voir plus</span></span><span id="long-${id}" style="display:none">${texte} <span class="voirPlus" onclick="toggleVoir('${id}')">Voir moins</span></span>`;
+}
+function toggleVoir(id){
+let c = document.getElementById(`court-${id}`);
+let l = document.getElementById(`long-${id}`);
+if(c.style.display==='none'){c.style.display='inline';l.style.display='none';}
+else{c.style.display='none';l.style.display='inline';}
+}
+function ouvrirMedia(src, type){
+let modal = document.getElementById('viewModal');
+let cont = document.getElementById('viewContent');
+if(type==='video'){
+cont.innerHTML = `<video src="${src}" controls autoplay style="max-width:95vw;max-height:85vh;border-radius:12px"></video>`;
+}else{
+cont.innerHTML = `<img src="${src}" style="max-width:95vw;max-height:85vh;border-radius:12px">`;
+}
+modal.classList.add('show');
+}
+function fermerView(){
+document.getElementById('viewModal').classList.remove('show');
+document.getElementById('viewContent').innerHTML='';
+}
+function afficherPosts(){
+let html = "";
+let allUsers = JSON.parse(localStorage.getItem('utilisateurs')) || [];
+posts.forEach((p, index) => {
+let auteur = allUsers.find(u => u.nom === p.nom) || {};
+let photo = auteur.photo || auteur.avatar || "";
+let initial = p.nom? p.nom.charAt(0).toUpperCase() : "F";
+let avatar = photo? `<img src="${photo}">` : `<div style="background:var(--vert);width:100%;height:100%;display:flex;align-items:center;justify-content:center">${initial}</div>`;
+html += `
+<div class="post">
+<div class="post-header" onclick="voirProfil('${p.nom}')">
+<div class="avatar">${avatar}</div>
+<div><div class="post-nom">${p.nom} ${p.type==='demande'?'<span class="badge-demande">DEMANDE</span>':''}</div><div class="post-date">${formatTemps(p.date)}</div></div>
+</div>
+<div>${formatTexteVoirPlus(p.text, p.id)}</div>
+${p.img?`<img src="${p.img}" class="post-img" onclick="ouvrirMedia('${p.img}','image')">`:''}
+${p.video?`<video src="${p.video}" class="post-video" onclick="ouvrirMedia('${p.video}','video')"></video>`:''}
+${p.type==='demande'?`<a href="tel:${p.tel}" class="btn-appel">📞 Contacter ${p.nom}</a>`: `<div class="post-actions">
+<div class="${p.liked?'active':''}" onclick="liker(${index})">👍 ${p.likes}</div>
+<div onclick="toggleComment(${index})">💬 ${p.commentaires.length}</div>
+<div onclick="partager(${index})">↗️ Partager</div>
+</div>
+<div id="com-${index}" style="display:none;margin-top:10px">
+${p.commentaires.map(c=>`<div style="background:#F0F2F5;padding:8px;border-radius:8px;margin:5px 0"><b>${c.nom}:</b> ${c.text}</div>`).join('')}
+<div style="display:flex;gap:5px;margin-top:5px">
+<input type="text" id="input-com-${index}" placeholder="Écrire..." style="flex:1;padding:8px;border-radius:20px;border:1px solid #ddd">
+<button onclick="ajouterComment(${index})" style="background:var(--vert);color:white;border:none;padding:8px 12px;border-radius:20px">Envoyer</button>
+</div>
+</div>`}
+</div>`;
+});
+document.getElementById('listePosts').innerHTML = html;
+let myAv = document.getElementById('myAvatar');
+if(myAv){
+let maPhoto = user.photo || user.avatar || "";
+let myInit = user.nom? user.nom.charAt(0).toUpperCase() : "M";
+myAv.innerHTML = maPhoto? `<img src="${maPhoto}">` : `<div style="background:var(--vert);width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:white">${myInit}</div>`;
+}
+}
+function liker(index){
+if(posts[index].liked){posts[index].likes--; posts[index].liked=false;}
+else{posts[index].likes++; posts[index].liked=true;}
+let stock = JSON.parse(localStorage.getItem('postsCommu')) || [];
+let p = stock.find(x=>x.id===posts[index].id);
+if(p){p.likes=posts[index].likes; p.liked=posts[index].liked; localStorage.setItem('postsCommu', JSON.stringify(stock));}
+afficherPosts();
+}
+function toggleComment(index){
+let div = document.getElementById(`com-${index}`);
+div.style.display = div.style.display==='block'?'none':'block';
+}
+function ajouterComment(index){
+let input = document.getElementById(`input-com-${index}`);
+let texte = input.value.trim();
+if(!texte) return;
+posts[index].commentaires.push({nom:user.nom, text:texte});
+let stock = JSON.parse(localStorage.getItem('postsCommu')) || [];
+let p = stock.find(x=>x.id===posts[index].id);
+if(p){p.commentaires=posts[index].commentaires; localStorage.setItem('postsCommu', JSON.stringify(stock));}
+afficherPosts();
+}
+let postAPartager = null;
+function partager(index){
+postAPartager = posts[index];
+document.getElementById('modalShare').classList.add('show');
+document.getElementById('overlay').classList.add('show');
+}
+function fermerShare(){
+document.getElementById('modalShare').classList.remove('show');
+document.getElementById('overlay').classList.remove('show');
+}
+function partagerWhatsApp(){
+let txt = `🔥 FARMCHAIN 🔥\n\n${postAPartager.nom}: ${postAPartager.text}\n\nVoir: https://farmchain.tg/post/${postAPartager.id}`;
+window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank');
+fermerShare();
+}
+function partagerFacebook(){
+window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://farmchain.tg/post/'+postAPartager.id)}`,'_blank');
+fermerShare();
+}
+function copierLien(){
+navigator.clipboard.writeText(`https://farmchain.tg/post/${postAPartager.id} - ${postAPartager.text}`).then(()=>{alert("✅ Lien copié!"); fermerShare();});
+}
+afficherPosts();
+setInterval(afficherPosts, 30000);
+</script>
+</body>
+</html>
