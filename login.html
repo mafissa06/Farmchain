@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion - FARMCHAIN</title>
+<style>
+:root{--vert:#2E7D32}
+body{font-family:'Segoe UI',Arial;background:var(--vert);margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:15px}
+.box{background:white;padding:25px;border-radius:15px;width:100%;max-width:400px}
+.logo{text-align:center;font-size:28px;font-weight:bold;color:var(--vert);margin-bottom:20px}
+.input{width:100%;padding:14px;margin:8px 0;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px}
+.btn{background:var(--vert);color:white;padding:14px;border:none;border-radius:8px;width:100%;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}
+.link{text-align:center;margin-top:15px;font-size:14px}
+.link a{color:var(--vert);font-weight:bold;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">🌽 FARMCHAIN</div>
+  <h2 style="text-align:center">Connexion</h2>
+  
+  <input class="input" type="email" id="email" placeholder="Email">
+  <input class="input" type="password" id="mdp" placeholder="Mot de passe">
+  
+  <button class="btn" onclick="seConnecter()">Se connecter</button>
+  <div class="link">Pas de compte ? <a href="signup.html">S'inscrire</a></div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+function seConnecter() {
+ let email = document.getElementById('email').value.toLowerCase().trim();
+ let mdp = document.getElementById('mdp').value.trim();
+
+ let utilisateurs = JSON.parse(localStorage.getItem('utilisateurs')) || [];
+
+ // FIX BOSS - On cherche mdp OU password (pour compatibilité anciens comptes)
+ let user = utilisateurs.find(u => 
+   u.email.toLowerCase() === email && (u.mdp === mdp || u.password === mdp)
+ );
+
+ // Si pas trouvé avec email, essaie avec numéro
+ if(!user){
+   user = utilisateurs.find(u => 
+     (u.numero === email || u.telephone === email) && (u.mdp === mdp || u.password === mdp)
+   );
+ }
+
+ if(!user) return alert("⚠️ Email ou mot de passe incorrect Boss! Vérifie: "+email);
+
+ localStorage.setItem('utilisateurConnecte', JSON.stringify(user));
+ window.location.href = "index.html";
+}
+
+function recuperer(){
+ let email = document.getElementById('email').value.toLowerCase().trim();
+ if(!email) return alert("Tape ton email d'abord Boss!");
+ let users = JSON.parse(localStorage.getItem('utilisateurs'))||[];
+ let u = users.find(x=>x.email.toLowerCase()===email);
+ if(!u) return alert("Aucun compte avec "+email);
+ alert("Boss ton mot de passe est: "+(u.mdp||u.password));
+}
+</script>
+</script>
+</body>
+</html>
