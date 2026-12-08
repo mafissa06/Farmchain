@@ -89,6 +89,12 @@ box-shadow:0 -2px 10px rgba(0,0,0,0.08);
 </div>
 
 <script>
+ // ✅ VÉRIFIE CONNEXION BOSS - COMME vendre.html
+let u = JSON.parse(localStorage.getItem('utilisateurConnecte') || 'null');
+if(!u){
+  alert("Connecte-toi d'abord Boss pour vendre!");
+  window.location.href = "login.html";
+  }
 function vendreAuMicro() {
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 // SI LE MICRO MARCHE
