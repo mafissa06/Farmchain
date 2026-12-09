@@ -3,343 +3,411 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Communautés - FARMCHAIN</title>
+<title>Communauté FARMCHAIN | Réseau agricole</title>
 <style>
-:root{--vert:#2E7D32;--gris:#F0F2F5;--bleu:#1976D2}
-body{font-family:'Segoe UI',Arial;background:var(--gris);margin:0;padding-bottom:80px}
-.header{background:var(--vert);color:white;padding:15px;text-align:center;font-size:18px;font-weight:bold;position:sticky;top:0;z-index:10}
-.post{background:white;margin:10px;border-radius:12px;padding:15px}
-.post-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer}
-.avatar{width:40px;height:40px;border-radius:50%;background:#ddd;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.post-nom{font-weight:bold;color:var(--vert)}
-.post-date{font-size:12px;color:#65676B}
-.post-img,.post-video{width:100%;border-radius:10px;margin:10px 0;max-height:400px;cursor:pointer}
-.post-img:active,.post-video:active{opacity:0.8}
-.post-actions{display:flex;justify-content:space-around;margin-top:10px;padding-top:10px;border-top:1px solid #eee;color:#65676B;font-size:14px}
-.post-actions div{cursor:pointer}
-.post-actions div.active{color:var(--vert);font-weight:bold}
-.btn-new{position:fixed;bottom:90px;right:20px;background:var(--vert);color:white;border:none;width:50px;height:50px;border-radius:50%;font-size:24px;z-index:999}
-.badge-demande{background:var(--bleu);color:white;padding:2px 6px;border-radius:12px;font-size:10px;margin-left:5px}
-.btn-appel{background:var(--vert);color:white;padding:8px 15px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:10px;font-size:14px}
-.create-box{background:white;margin:10px;border-radius:12px;padding:12px}
-.create-top{display:flex;gap:10px;align-items:center}
-.create-input{flex:1;padding:12px;border:2px solid #eee;border-radius:25px;outline:none;background:#F0F2F5}
-.btn-publier{background:var(--vert);color:white;border:none;padding:10px 18px;border-radius:20px;font-weight:bold}
-.create-options{display:flex;gap:15px;margin-top:10px;padding-top:10px;border-top:1px solid #eee}
-.opt-btn{border:none;background:#F0F2F5;padding:8px 15px;border-radius:20px;font-size:14px;cursor:pointer}
-.opt-btn.active{background:#E8F5E9;color:var(--vert);font-weight:bold}
-.preview{margin-top:10px;position:relative;display:none}
-.preview img,.preview video{width:100%;border-radius:10px;max-height:300px}
-.remove-preview{position:absolute;top:5px;right:5px;background:red;color:white;border:none;width:30px;height:30px;border-radius:50%}
-.share-modal{position:fixed;bottom:0;left:0;right:0;background:white;border-radius:20px 20px 0 0;padding:20px;transform:translateY(100%);transition:0.3s;z-index:2000}
-.share-modal.show{transform:translateY(0)}
-.share-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;z-index:1999}
-.share-overlay.show{display:block}
-.share-option{display:flex;align-items:center;gap:15px;padding:12px;border-radius:10px;cursor:pointer}
-.share-icon{width:45px;height:45px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:white}
-.voirPlus{color:var(--vert);font-weight:bold;cursor:pointer}
-#viewModal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);display:none;align-items:center;justify-content:center;z-index:3000;flex-direction:column}
-#viewModal.show{display:flex}
-#viewModal img,#viewModal video{max-width:95%;max-height:85%;border-radius:12px}
-/* NAV PRO - SEUL AJOUT BOSS */
-.bottom-nav{
-position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;
-padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000;
-box-shadow:0 -2px 10px rgba(0,0,0,0.08);
-}
-.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;font-weight:500;flex:1}
-.nav-item.active{color:#2E7D32}
-.nav-item svg{width:26px;height:26px}
-.nav-live{position:relative}
-.nav-live::after{content:'';position:absolute;top:-1px;right:12px;width:8px;height:8px;background:#FF0000;border-radius:50%;border:2px solid white}
+:root{--v:#2E7D32;--g:#F0F2F5;--t:#65676B}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--g);padding-bottom:140px;color:#1c1e21}
+button{font:inherit;cursor:pointer}
+.top{background:#fff;padding:10px 15px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.top h1{margin:0;font-size:22px;color:var(--v)}
+.top input{flex:1;min-width:0;border:none;background:var(--g);border-radius:20px;padding:9px 14px;outline:none;font-size:14px}
+.chips{background:#fff;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid #ddd}
+.chip{border:none;background:var(--g);border-radius:20px;padding:8px 14px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--t)}
+.chip.on{background:#E8F5E9;color:var(--v)}
+.box,.post{background:#fff;margin:8px 0}
+.box{padding:12px 15px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.av{width:40px;height:40px;border-radius:50%;background:var(--v);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+textarea{flex:1;border:none;background:var(--g);border-radius:18px;padding:11px 14px;font:inherit;resize:none;outline:none;min-height:46px}
+.tools{display:flex;gap:8px;margin-top:10px;align-items:center}
+.tools select,.tools button{border:none;background:var(--g);border-radius:8px;padding:9px;font-size:14px}
+.tools .pub{flex:1;background:var(--v);color:#fff;font-weight:700}
+.tools .pub:disabled{opacity:.6}
+#prev{position:relative;margin-top:10px}
+#prev img{width:100%;border-radius:12px;max-height:300px;object-fit:cover}
+#prev button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:none;background:#d32f2f;color:#fff}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 15px 0}
+.pw{flex:1;min-width:0}.sub{font-size:12px;color:var(--t)}
+.ph .act{border:none;background:none;font-size:18px;padding:6px;color:var(--t)}
+.txt{padding:8px 15px;white-space:pre-wrap;word-wrap:break-word}
+.pimg{width:100%;max-height:500px;object-fit:cover;display:block;cursor:pointer}
+.st{display:flex;justify-content:space-between;padding:8px 15px;font-size:13px;color:var(--t);border-bottom:1px solid #eee}
+.st button{border:none;background:none;color:var(--t);font-size:13px;padding:0}
+.ac{display:flex;padding:4px 8px}
+.ac button{flex:1;border:none;background:none;padding:10px;border-radius:8px;font-weight:600;font-size:14px;color:var(--t)}
+.ac button.on{color:var(--v)}
+.cb{padding:10px 15px;border-top:1px solid #eee}
+.com{background:var(--g);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14px;word-wrap:break-word}
+.cf{display:flex;gap:6px;margin-top:8px}
+.cf input{flex:1;min-width:0;padding:9px 12px;border:1px solid #ddd;border-radius:20px;font-size:14px}
+.cf button{border:none;background:var(--v);color:#fff;border-radius:20px;padding:0 14px;font-weight:600}
+.more{display:block;margin:12px auto;padding:12px 24px;background:#fff;border:1.5px solid var(--v);color:var(--v);border-radius:10px;font-weight:700}
+#vide{padding:40px;text-align:center;color:#999}
+.mic{position:fixed;bottom:90px;right:18px;width:54px;height:54px;border-radius:50%;border:none;background:var(--v);color:#fff;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:60}
+#vue{position:fixed;inset:0;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;z-index:3000}
+#vue img{max-width:96vw;max-height:90vh;border-radius:10px}
+.bn{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:6px 0 10px;border-top:1px solid #ddd;z-index:1000;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;font-weight:500}
+.ni.on{color:var(--v)}.ni svg{width:26px;height:26px}
+
+.storybar{display:flex;gap:12px;overflow-x:auto;padding:12px 15px;background:#fff;margin:8px 0;scrollbar-width:thin}
+.story{border:0;background:none;min-width:68px;max-width:76px;padding:0;color:#333;text-align:center;font-size:11px}
+.story-ring{width:58px;height:58px;margin:0 auto 5px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#2E7D32,#a5d6a7)}
+.story-ring img,.story-ring .story-add{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.story-add{display:flex;align-items:center;justify-content:center;background:#e8f5e9;color:#2e7d32;font-size:27px;font-weight:400}
+.story-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.featurebar{display:flex;gap:8px;overflow-x:auto;padding:9px 12px;background:#fff;border-top:1px solid #eee}
+.featurebar button{white-space:nowrap;border:0;border-radius:20px;padding:8px 12px;background:#f0f2f5;color:#315d35;font-weight:600;font-size:12px}
+.featurebar .count{background:#e8f5e9}
+.follow{border:0;border-radius:16px;padding:6px 10px;background:#e8f5e9;color:#2e7d32;font-size:12px;font-weight:700}
+.ph{align-items:center}.pw{display:flex;flex-direction:column;gap:3px}
+.story-view{position:fixed;inset:0;background:#101510f5;z-index:4000;display:flex;align-items:center;justify-content:center;padding:20px}
+.story-view img{max-width:95vw;max-height:82vh;border-radius:14px}
+.story-view .story-close{position:absolute;right:18px;top:18px;border:0;border-radius:50%;width:40px;height:40px;background:#fff;font-size:20px}
+.story-view .story-caption{position:absolute;bottom:25px;color:white;text-align:center;max-width:90vw}
+
 </style>
 </head>
 <body>
-<div class="header">Communautés FARMCHAIN</div>
-<div class="create-box">
-<div class="create-top">
-<div class="avatar" id="myAvatar"></div>
-<input type="text" id="inputQuoi" class="create-input" placeholder="Quoi de neuf?">
-<button class="btn-publier" onclick="publierDirect()">Publier</button>
-</div>
-<div class="preview" id="previewBox">
-<button class="remove-preview" onclick="retirerMedia()">✕</button>
-<img id="previewImg" style="display:none">
-<video id="previewVideo" controls style="display:none"></video>
-</div>
-<div class="create-options">
-<button class="opt-btn" id="btnPhoto" onclick="document.getElementById('inputPhoto').click()">📷 Photo</button>
-<button class="opt-btn" id="btnVideo" onclick="document.getElementById('inputVideo').click()">🎥 Vidéo</button>
-<input type="file" id="inputPhoto" accept="image/*" style="display:none" onchange="chargerPhoto(this)">
-<input type="file" id="inputVideo" accept="video/*" style="display:none" onchange="chargerVideo(this)">
-</div>
-</div>
-<div id="listePosts"></div>
-<div class="share-overlay" id="overlay" onclick="fermerShare()"></div>
-<div class="share-modal" id="modalShare">
-<div style="width:40px;height:5px;background:#ddd;border-radius:10px;margin:0 auto 15px"></div>
-<h3 style="margin:0 0 15px">📤 Partager</h3>
-<div class="share-option" onclick="partagerWhatsApp()"><div class="share-icon" style="background:#25D366">💬</div><div><b>WhatsApp</b></div></div>
-<div class="share-option" onclick="partagerFacebook()"><div class="share-icon" style="background:#1877F2">📘</div><div><b>Facebook</b></div></div>
-<div class="share-option" onclick="copierLien()"><div class="share-icon" style="background:#65676B">🔗</div><div><b>Copier le lien</b></div></div>
-<button onclick="fermerShare()" style="width:100%;padding:12px;margin-top:10px;border:none;background:#F0F2F5;border-radius:10px;font-weight:bold">Annuler</button>
-</div>
-<div id="viewModal" onclick="fermerView()">
-<div style="position:absolute;top:20px;right:20px;color:white;font-size:28px;cursor:pointer">✕</div>
-<div id="viewContent"></div>
-</div>
-<button class="btn-new" onclick="window.location.href='micro.html'">🎤</button>
+<div class="top"><h1>Communauté</h1><input id="rech" type="search" placeholder="Rechercher" aria-label="Rechercher dans le fil"></div>
+<div class="chips" id="chips"></div>
 
-<!-- NAV PRO - SEUL REMPLACEMENT BOSS -->
-<div class="bottom-nav">
-<a href="index.html" class="nav-item">
-<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-<span>Accueil</span>
-</a>
-<a href="communautés.html" class="nav-item active">
-<svg viewBox="0 0 24 24" fill="#2E7D32"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-<span>Communautés</span>
-</a>
-<a href="live.html" class="nav-item nav-live">
-<svg viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2"><circle cx="12" cy="12" r="3" fill="#FF0000"/><circle cx="12" cy="12" r="8" stroke-opacity="0.5"/><circle cx="12" cy="12" r="10" stroke-opacity="0.2"/></svg>
-<span style="color:#FF0000;font-weight:800">Live</span>
-</a>
-<a href="deposer.html" class="nav-item">
-<svg viewBox="0 0 24 24" fill="#333"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
-<span>Vendre</span>
-</a>
-<a href="profil.html" class="nav-item">
-<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-<span>Profil</span>
-</a>
+<div class="box">
+  <div class="row"><div class="av" id="moi">?</div><textarea id="txt" maxlength="2000" rows="2" placeholder="Quoi de neuf dans tes champs ?"></textarea></div>
+  <div id="prev" hidden><img id="pimg" alt="Aperçu de la photo"><button type="button" id="rm" aria-label="Retirer la photo">✕</button></div>
+  <div class="tools">
+    <select id="canal" aria-label="Choisir un sujet"></select>
+    <button type="button" id="bphoto">📷 Photo</button>
+    <button type="button" class="pub" id="pub">Publier</button>
+    <input type="file" id="fphoto" accept="image/*" hidden>
+    <input type="file" id="fstory" accept="image/*" hidden>
+  </div>
 </div>
 
-<script>
-let user = JSON.parse(localStorage.getItem('utilisateurConnecte'));
-if(!user) window.location.href = "login.html";
-let posts = JSON.parse(localStorage.getItem('postsCommu')) || [];
-let demandes = JSON.parse(localStorage.getItem('mesDemandes')) || [];
-demandes.forEach(d => {
-posts.push({
-id: d.id,
-nom: d.nom,
-date: d.date,
-text: `🙏 DEMANDE: ${d.texte}`,
-img: "",
-video: "",
-likes: 0,
-liked: false,
-commentaires: [],
-tel: d.tel,
-type: "demande"
-});
-});
-posts.sort((a,b) => b.id - a.id);
-let mediaTemp = {img:"", video:""};
-function chargerPhoto(input){
-let file = input.files[0];
-if(!file) return;
-let reader = new FileReader();
-reader.onload = e => {
-mediaTemp.img = e.target.result;
-mediaTemp.video="";
-document.getElementById('previewImg').src = mediaTemp.img;
-document.getElementById('previewImg').style.display="block";
-document.getElementById('previewVideo').style.display="none";
-document.getElementById('previewBox').style.display="block";
-document.getElementById('btnPhoto').classList.add('active');
-};
-reader.readAsDataURL(file);
-}
-function chargerVideo(input){
-let file = input.files[0];
-if(!file) return;
-let reader = new FileReader();
-reader.onload = e => {
-mediaTemp.video = e.target.result;
-mediaTemp.img="";
-document.getElementById('previewVideo').src = mediaTemp.video;
-document.getElementById('previewVideo').style.display="block";
-document.getElementById('previewImg').style.display="none";
-document.getElementById('previewBox').style.display="block";
-document.getElementById('btnVideo').classList.add('active');
-};
-reader.readAsDataURL(file);
-}
-function retirerMedia(){
-mediaTemp={img:"",video:""};
-document.getElementById('previewBox').style.display="none";
-document.getElementById('btnPhoto').classList.remove('active');
-document.getElementById('btnVideo').classList.remove('active');
-}
-function publierDirect(){
-let texte = document.getElementById('inputQuoi').value.trim();
-if(!texte &&!mediaTemp.img &&!mediaTemp.video) return alert("Écris quelque chose Boss");
-let nouveau = {
-id:Date.now(),
-nom:user.nom,
-date:Date.now(),
-text:texte || (mediaTemp.img?"📷 Photo":"🎥 Vidéo"),
-img:mediaTemp.img,
-video:mediaTemp.video,
-likes:0,
-liked:false,
-commentaires:[],
-type:"post"
-};
-let stock = JSON.parse(localStorage.getItem('postsCommu')) || [];
-stock.push(nouveau);
-localStorage.setItem('postsCommu', JSON.stringify(stock));
-location.reload();
-}
-function voirProfil(nomVendeur){
-if(!nomVendeur || nomVendeur === "undefined" || nomVendeur === "null"){
-nomVendeur = user.nom || "Agriculteur FARMCHAIN";
-}
-let users = JSON.parse(localStorage.getItem('utilisateurs')) || [];
-let profil = users.find(u => u.nom === nomVendeur);
-if(!profil){
-profil = {
-nom: nomVendeur,
-photo: "",
-bio: "Membre FARMCHAIN 🌾\nPassionné d'agriculture",
-tel: "",
-ville: "Togo"
-};
-}
-localStorage.setItem('profilAvoir', JSON.stringify(profil));
-window.location.href = "profil-public.html";
-}
-function formatTemps(ts){
-if(!ts) return "À l'instant";
-if(typeof ts === 'string' && isNaN(ts)){
-if(ts==="À l'instant") return "Il y a 2h";
-return ts;
-}
-let diff = Date.now() - parseInt(ts);
-let s = Math.floor(diff/1000);
-if(s<60) return "À l'instant";
-let m = Math.floor(s/60);
-if(m<60) return `Il y a ${m} min`;
-let h = Math.floor(m/60);
-if(h<24) return `Il y a ${h}h`;
-let j = Math.floor(h/24);
-if(j===1) return "Hier";
-if(j<7) return `Il y a ${j}j`;
-return new Date(parseInt(ts)).toLocaleDateString();
-}
-function formatTexteVoirPlus(texte, id){
-if(!texte) return "";
-if(texte.length <= 150) return texte;
-let court = texte.substring(0,150);
-return `<span id="court-${id}">${court}... <span class="voirPlus" onclick="toggleVoir('${id}')">Voir plus</span></span><span id="long-${id}" style="display:none">${texte} <span class="voirPlus" onclick="toggleVoir('${id}')">Voir moins</span></span>`;
-}
-function toggleVoir(id){
-let c = document.getElementById(`court-${id}`);
-let l = document.getElementById(`long-${id}`);
-if(c.style.display==='none'){c.style.display='inline';l.style.display='none';}
-else{c.style.display='none';l.style.display='inline';}
-}
-function ouvrirMedia(src, type){
-let modal = document.getElementById('viewModal');
-let cont = document.getElementById('viewContent');
-if(type==='video'){
-cont.innerHTML = `<video src="${src}" controls autoplay style="max-width:95vw;max-height:85vh;border-radius:12px"></video>`;
-}else{
-cont.innerHTML = `<img src="${src}" style="max-width:95vw;max-height:85vh;border-radius:12px">`;
-}
-modal.classList.add('show');
-}
-function fermerView(){
-document.getElementById('viewModal').classList.remove('show');
-document.getElementById('viewContent').innerHTML='';
-}
-function afficherPosts(){
-let html = "";
-let allUsers = JSON.parse(localStorage.getItem('utilisateurs')) || [];
-posts.forEach((p, index) => {
-let auteur = allUsers.find(u => u.nom === p.nom) || {};
-let photo = auteur.photo || auteur.avatar || "";
-let initial = p.nom? p.nom.charAt(0).toUpperCase() : "F";
-let avatar = photo? `<img src="${photo}">` : `<div style="background:var(--vert);width:100%;height:100%;display:flex;align-items:center;justify-content:center">${initial}</div>`;
-html += `
-<div class="post">
-<div class="post-header" onclick="voirProfil('${p.nom}')">
-<div class="avatar">${avatar}</div>
-<div><div class="post-nom">${p.nom} ${p.type==='demande'?'<span class="badge-demande">DEMANDE</span>':''}</div><div class="post-date">${formatTemps(p.date)}</div></div>
+<div class="storybar" id="storybar" aria-label="Stories des membres"></div>
+<div class="featurebar">
+  <button type="button" id="notifBtn" class="count">🔔 Notifications <span id="notifCount"></span></button>
+  <button type="button" id="followingBtn">👥 Mes abonnements</button>
+  <button type="button" id="allBtn">🌍 Tout le fil</button>
 </div>
-<div>${formatTexteVoirPlus(p.text, p.id)}</div>
-${p.img?`<img src="${p.img}" class="post-img" onclick="ouvrirMedia('${p.img}','image')">`:''}
-${p.video?`<video src="${p.video}" class="post-video" onclick="ouvrirMedia('${p.video}','video')"></video>`:''}
-${p.type==='demande'?`<a href="tel:${p.tel}" class="btn-appel">📞 Contacter ${p.nom}</a>`: `<div class="post-actions">
-<div class="${p.liked?'active':''}" onclick="liker(${index})">👍 ${p.likes}</div>
-<div onclick="toggleComment(${index})">💬 ${p.commentaires.length}</div>
-<div onclick="partager(${index})">↗️ Partager</div>
+<div id="notifPanel" class="box" hidden>
+  <b>Notifications récentes</b>
+  <div id="notifList" class="sub" style="margin-top:8px">Aucune notification pour le moment.</div>
 </div>
-<div id="com-${index}" style="display:none;margin-top:10px">
-${p.commentaires.map(c=>`<div style="background:#F0F2F5;padding:8px;border-radius:8px;margin:5px 0"><b>${c.nom}:</b> ${c.text}</div>`).join('')}
-<div style="display:flex;gap:5px;margin-top:5px">
-<input type="text" id="input-com-${index}" placeholder="Écrire..." style="flex:1;padding:8px;border-radius:20px;border:1px solid #ddd">
-<button onclick="ajouterComment(${index})" style="background:var(--vert);color:white;border:none;padding:8px 12px;border-radius:20px">Envoyer</button>
-</div>
-</div>`}
-</div>`;
+
+<div id="feed"></div>
+<div id="vide" hidden>Aucune publication pour le moment.<br>Sois le premier à partager !</div>
+<button type="button" class="more" id="plus" hidden>Voir plus de publications</button>
+<button type="button" class="mic" aria-label="Commande vocale" onclick="location.href='micro.html'">🎤</button>
+<nav class="bn">
+<a href="index.html" class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span></a>
+<a href="communautes.html" class="ni on"><svg viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="18" cy="10" r="2"/><path d="M16 20a4 4 0 0 1 5 0"/></svg><span>Communauté</span></a>
+<a href="deposer.html" class="ni"><svg viewBox="0 0 24 24" fill="#333"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><span>Vendre</span></a>
+<a href="profil.html" class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Profil</span></a>
+</nav>
+
+<script type="module">
+import * as FB from './firebase.js';
+const { auth, db, collection, addDoc, deleteDoc, updateDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, increment, onAuthStateChanged, updateProfile, where, getDocs, Timestamp } = FB;
+
+const $ = id => document.getElementById(id);
+const CANAUX = [['all','🌍 Tous'],['mais','🌽 Maïs'],['mara','🌱 Maraîchage'],['elev','🚜 Élevage'],['prix','💰 Prix du marché'],['aide','🤝 Entraide']];
+const LABEL = Object.fromEntries(CANAUX);
+const PAGE = 20;
+let moi = null, nom = '', limite = PAGE, unsub = null, canal = 'all', photo = '';
+let suivreSeulement = false, unsubStories = null, unsubNotifs = null, storiesCache = [];
+const cartes = new Map();
+const safeName = s => (s || 'Membre').slice(0, 40);
+
+/* ---------- Helpers : tout le texte passe par textContent (aucun innerHTML) ---------- */
+function el(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+function btn(cls, txt, fn, label) { const b = el('button', cls, txt); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; }
+const imgOk = s => typeof s === 'string' && s.length < 800000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+function temps(ts) {
+  const t = ts && ts.toMillis ? ts.toMillis() : null;
+  if (!t) return "À l'instant";
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return "À l'instant";
+  if (m < 60) return `Il y a ${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `Il y a ${h} h`;
+  const j = Math.floor(h / 24);
+  return j < 7 ? `Il y a ${j} j` : new Date(t).toLocaleDateString('fr-FR');
+}
+
+/* ---------- Photo : redimensionnée et compressée avant envoi (limite Firestore 1 Mo) ---------- */
+function compresser(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(u);
+      for (const [max, q] of [[900, .6], [700, .5], [500, .5]]) {
+        const r = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const d = c.toDataURL('image/jpeg', q);
+        if (d.length < 650000) return ok(d);
+      }
+      ko(new Error('Photo trop lourde'));
+    };
+    img.onerror = () => ko(new Error('Image illisible'));
+    img.src = u;
+  });
+}
+function retirer() { photo = ''; $('fphoto').value = ''; $('prev').hidden = true; }
+$('bphoto').addEventListener('click', () => $('fphoto').click());
+$('rm').addEventListener('click', retirer);
+$('fphoto').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { photo = await compresser(f); $('pimg').src = photo; $('prev').hidden = false; }
+  catch (err) { alert('Photo impossible : ' + err.message); retirer(); }
 });
-document.getElementById('listePosts').innerHTML = html;
-let myAv = document.getElementById('myAvatar');
-if(myAv){
-let maPhoto = user.photo || user.avatar || "";
-let myInit = user.nom? user.nom.charAt(0).toUpperCase() : "M";
-myAv.innerHTML = maPhoto? `<img src="${maPhoto}">` : `<div style="background:var(--vert);width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:white">${myInit}</div>`;
+
+
+/* ---------- Stories (photos visibles pendant 24 h) ---------- */
+function ouvrirStory(s) {
+  const v = el('div','story-view');
+  const im = el('img'); im.src = s.image; im.alt = 'Story de ' + safeName(s.auteur);
+  const close = btn('story-close','✕',()=>v.remove(),'Fermer la story');
+  const cap = el('div','story-caption',safeName(s.auteur) + (s.texte ? ' · ' + s.texte : ''));
+  v.append(im,close,cap); v.addEventListener('click',e=>{if(e.target===v)v.remove();});
+  document.body.append(v);
 }
+function afficherStories(rows) {
+  const bar = $('storybar'); bar.replaceChildren();
+  const add = el('button','story'); add.type='button';
+  const ring = el('div','story-ring'), plus = el('div','story-add','+'); ring.append(plus);
+  add.append(ring,el('span','story-name','Ma story'));
+  add.addEventListener('click',()=>$('fstory').click()); bar.append(add);
+  rows.forEach(s=>{
+    const b=el('button','story'); b.type='button';
+    const r=el('div','story-ring'), im=el('img'); im.src=s.image; im.alt='';
+    r.append(im); b.append(r,el('span','story-name',safeName(s.auteur)));
+    b.addEventListener('click',()=>ouvrirStory(s)); bar.append(b);
+  });
 }
-function liker(index){
-if(posts[index].liked){posts[index].likes--; posts[index].liked=false;}
-else{posts[index].likes++; posts[index].liked=true;}
-let stock = JSON.parse(localStorage.getItem('postsCommu')) || [];
-let p = stock.find(x=>x.id===posts[index].id);
-if(p){p.likes=posts[index].likes; p.liked=posts[index].liked; localStorage.setItem('postsCommu', JSON.stringify(stock));}
-afficherPosts();
+$('fstory').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{
+    const image=await compresser(f);
+    const texte=(prompt('Ajoute une légende à ta story (facultatif) :')||'').trim().slice(0,120);
+    await addDoc(collection(db,'stories'),{uid:moi.uid,auteur:nom,image,texte,date:serverTimestamp(),expireAt:Timestamp.fromDate(new Date(Date.now()+86400000))});
+    alert('Story publiée pour 24 heures.');
+  }catch(err){alert('Publication de la story impossible : '+err.message);}
+  e.target.value='';
+});
+function ecouterStories(){
+  if(unsubStories)unsubStories();
+  const q=query(collection(db,'stories'),orderBy('date','desc'),limit(40));
+  unsubStories=onSnapshot(q,snap=>{
+    const now=Date.now();
+    storiesCache=[];
+    snap.forEach(d=>{
+      const s=d.data(), exp=s.expireAt&&s.expireAt.toMillis?s.expireAt.toMillis():0;
+      if(imgOk(s.image)&&(!exp||exp>now))storiesCache.push(s);
+    });
+    afficherStories(storiesCache);
+  },err=>console.warn('Stories indisponibles',err));
 }
-function toggleComment(index){
-let div = document.getElementById(`com-${index}`);
-div.style.display = div.style.display==='block'?'none':'block';
+
+/* ---------- Notifications ---------- */
+async function notifier(destUid,type,postId,texte){
+  if(!destUid||destUid===moi.uid)return;
+  try{await addDoc(collection(db,'notifications'),{uid:destUid,acteur:moi.uid,auteur:nom,type,postId,texte,date:serverTimestamp(),lu:false});}
+  catch(e){console.warn('Notification non envoyée',e);}
 }
-function ajouterComment(index){
-let input = document.getElementById(`input-com-${index}`);
-let texte = input.value.trim();
-if(!texte) return;
-posts[index].commentaires.push({nom:user.nom, text:texte});
-let stock = JSON.parse(localStorage.getItem('postsCommu')) || [];
-let p = stock.find(x=>x.id===posts[index].id);
-if(p){p.commentaires=posts[index].commentaires; localStorage.setItem('postsCommu', JSON.stringify(stock));}
-afficherPosts();
+function ecouterNotifications(){
+  if(unsubNotifs)unsubNotifs();
+  unsubNotifs=onSnapshot(query(collection(db,'notifications'),where('uid','==',moi.uid),orderBy('date','desc'),limit(30)),snap=>{
+    const rows=[];let nonLues=0;
+    snap.forEach(d=>{const n=d.data();rows.push({id:d.id,...n});if(!n.lu)nonLues++;});
+    $('notifCount').textContent=nonLues?'('+nonLues+')':'';
+    const list=$('notifList');list.replaceChildren();
+    if(!rows.length){list.textContent='Aucune notification pour le moment.';return;}
+    rows.forEach(n=>{
+      const line=el('div','com',(n.auteur||'Un membre')+' '+(n.type==='like'?'a aimé ta publication':'a commenté ta publication')+(n.texte?' : '+n.texte:''));
+      list.append(line);
+    });
+  },err=>console.warn('Notifications indisponibles',err));
 }
-let postAPartager = null;
-function partager(index){
-postAPartager = posts[index];
-document.getElementById('modalShare').classList.add('show');
-document.getElementById('overlay').classList.add('show');
+$('notifBtn').addEventListener('click',()=>$('notifPanel').hidden=!$('notifPanel').hidden);
+$('allBtn').addEventListener('click',()=>{suivreSeulement=false;canal='all';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent==='🌍 Tous'));filtrer();});
+$('followingBtn').addEventListener('click',()=>{suivreSeulement=!suivreSeulement;$('followingBtn').textContent=suivreSeulement?'👥 Voir tout le fil':'👥 Mes abonnements';filtrer();});
+  /* ---------- Abonnements ---------- */
+async function basculerAbonnement(uid,button){
+  if(!uid||uid===moi.uid)return;
+  try{
+    const existants=await getDocs(query(collection(db,'abonnements'),where('uid','==',moi.uid),where('suiviUid','==',uid),limit(10)));
+    if(!existants.empty){
+      for(const d of existants.docs) await deleteDoc(doc(db,'abonnements',d.id));
+      button.dataset.following='0';button.textContent='+ Suivre';
+      suivisIds.delete(uid);
+    }else{
+      await addDoc(collection(db,'abonnements'),{uid:moi.uid,suiviUid:uid,date:serverTimestamp()});
+      button.dataset.following='1';button.textContent='✓ Abonné';
+      suivisIds.add(uid);
+    }
+    filtrer();
+  }catch(e){alert('Abonnement impossible : '+e.message);}
 }
-function fermerShare(){
-document.getElementById('modalShare').classList.remove('show');
-document.getElementById('overlay').classList.remove('show');
+async function estAbonne(uid){
+  try{const s=await getDocs(query(collection(db,'abonnements'),where('uid','==',moi.uid),where('suiviUid','==',uid),limit(1)));return !s.empty;}
+  catch(e){return false;}
 }
-function partagerWhatsApp(){
-let txt = `🔥 FARMCHAIN 🔥\n\n${postAPartager.nom}: ${postAPartager.text}\n\nVoir: https://farmchain.tg/post/${postAPartager.id}`;
-window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank');
-fermerShare();
+
+/* ---------- Publier ---------- */
+$('pub').addEventListener('click', async () => {
+  const t = $('txt').value.trim();
+  if (!t && !photo) return alert('Écris quelque chose ou ajoute une photo.');
+  $('pub').disabled = true;
+  try {
+    await addDoc(collection(db, 'postsCommu'), { uid: moi.uid, auteur: nom, contenu: t, image: photo, groupe: $('canal').value, date: serverTimestamp(), likedBy: [], nbComments: 0 });
+    $('txt').value = ''; retirer();
+  } catch (e) { alert('Publication impossible : ' + e.message); }
+  $('pub').disabled = false;
+});
+
+/* ---------- Cartes du fil ---------- */
+function partager(p) {
+  const txt = `🔥 FARMCHAIN - ${p.auteur}: ${(p.contenu || '').slice(0, 200)}`;
+  const url = location.origin + '/communautes.html';
+  if (navigator.share) navigator.share({ text: txt, url }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(txt + '\n' + url), '_blank', 'noopener');
 }
-function partagerFacebook(){
-window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://farmchain.tg/post/'+postAPartager.id)}`,'_blank');
-fermerShare();
+function creerCarte(id, p) {
+  const c = el('article', 'post');
+  c.dataset.id = id; c.dataset.groupe = p.groupe || '';
+  c.dataset.txt = ((p.auteur || '') + ' ' + (p.contenu || '')).toLowerCase();
+  const ref = doc(db, 'postsCommu', id);
+
+  const h = el('div', 'ph'), w = el('div', 'pw');
+  c._t = el('div', 'sub');
+  w.append(el('b', null, p.auteur || 'Membre FARMCHAIN'), c._t);
+  h.append(el('div', 'av', (p.auteur || 'F')[0].toUpperCase()), w);
+  if (moi && p.uid && p.uid !== moi.uid) {
+    const fb=btn('follow','+ Suivre',()=>basculerAbonnement(p.uid,fb),'Suivre cet agriculteur');
+    fb.style.marginLeft='auto'; fb.dataset.following='0';
+    estAbonne(p.uid).then(ok=>{fb.dataset.following=ok?'1':'0';fb.textContent=ok?'✓ Abonné':'+ Suivre';});
+    h.append(fb);
+  }
+  if (moi && p.uid === moi.uid) {
+    h.append(btn('act', '🗑', async () => { if (confirm('Supprimer cette publication ?')) deleteDoc(ref).catch(e => alert(e.message)); }, 'Supprimer'));
+  } else {
+    h.append(btn('act', '⚑', async () => {
+      if (!confirm('Signaler cette publication ?')) return;
+      try { await addDoc(collection(db, 'signalements'), { postId: id, uid: moi.uid, date: serverTimestamp() }); alert('Merci, signalement envoyé.'); } catch (e) { alert(e.message); }
+    }, 'Signaler'));
+  }
+  c.append(h, el('div', 'txt', p.contenu || ''));
+  if (imgOk(p.image)) {
+    const im = el('img', 'pimg'); im.src = p.image; im.alt = 'Photo de la publication'; im.loading = 'lazy';
+    im.addEventListener('click', () => { const v = el('div'); v.id = 'vue'; const i2 = el('img'); i2.src = p.image; v.append(i2); v.addEventListener('click', () => v.remove()); document.body.append(v); });
+    c.append(im);
+  }
+
+  c._nbl = el('span'); c._nbc = btn('', '', () => basculer(), 'Voir les commentaires');
+  const st = el('div', 'st'); st.append(c._nbl, c._nbc);
+  c._like = btn('', '', () => {
+    const aime = (c._p.likedBy || []).includes(moi.uid);
+    updateDoc(ref, { likedBy: aime ? arrayRemove(moi.uid) : arrayUnion(moi.uid) }).then(()=>{if(!aime)notifier(c._p.uid,'like',id,'');}).catch(e => alert(e.message));
+  });
+  const ac = el('div', 'ac');
+  ac.append(c._like, btn('', '💬 Commenter', () => basculer()), btn('', '↗️ Partager', () => partager(c._p)));
+  c.append(st, ac);
+
+  const cb = el('div', 'cb'); cb.hidden = true;
+  c._list = el('div');
+  const inp = el('input'); inp.maxLength = 500; inp.placeholder = 'Écrire un commentaire...'; inp.setAttribute('aria-label', 'Commentaire');
+  const envoyer = async () => {
+    const texte = inp.value.trim(); if (!texte) return;
+    inp.value = '';
+    try {
+      await addDoc(collection(db, 'postsCommu', id, 'commentaires'), { uid: moi.uid, auteur: nom, texte, date: serverTimestamp() });
+      await updateDoc(ref, { nbComments: increment(1) });
+      await notifier(c._p.uid,'comment',id,texte.slice(0,100));
+    } catch (e) { alert(e.message); }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') envoyer(); });
+  const cf = el('div', 'cf'); cf.append(inp, btn('', 'Envoyer', envoyer));
+  cb.append(c._list, cf); c.append(cb);
+
+  function basculer() {
+    cb.hidden = !cb.hidden;
+    if (!cb.hidden && !c._unsub) {
+      c._unsub = onSnapshot(query(collection(db, 'postsCommu', id, 'commentaires'), orderBy('date', 'asc'), limit(50)), s => {
+        const rows = [];
+        s.forEach(d => { const x = d.data(), r = el('div', 'com'); r.append(el('b', null, (x.auteur || 'Membre') + ' '), el('span', null, x.texte || '')); rows.push(r); });
+        c._list.replaceChildren(...rows);
+      });
+    } else if (cb.hidden && c._unsub) { c._unsub(); c._unsub = null; }
+  }
+  return c;
 }
-function copierLien(){
-navigator.clipboard.writeText(`https://farmchain.tg/post/${postAPartager.id} - ${postAPartager.text}`).then(()=>{alert("✅ Lien copié!"); fermerShare();});
+function majCarte(c, p) {
+  c._p = p;
+  const l = p.likedBy || [], aime = moi && l.includes(moi.uid), n = p.nbComments || 0;
+  c._nbl.textContent = `👍 ${l.length}`;
+  c._nbc.textContent = `${n} commentaire${n > 1 ? 's' : ''}`;
+  c._like.textContent = aime ? '👍 Tu aimes' : "👍 J'aime";
+  c._like.classList.toggle('on', !!aime);
+  c._t.textContent = temps(p.date) + (LABEL[p.groupe] ? ' · ' + LABEL[p.groupe] : '');
 }
-afficherPosts();
-setInterval(afficherPosts, 30000);
+
+/* ---------- Fil en direct : mise à jour carte par carte (les commentaires ouverts ne se ferment pas) ---------- */
+let suivisIds = new Set();
+async function chargerSuivis(){
+  try{const s=await getDocs(query(collection(db,'abonnements'),where('uid','==',moi.uid),limit(300)));suivisIds=new Set();s.forEach(d=>suivisIds.add(d.data().suiviUid));filtrer();}
+  catch(e){console.warn('Liste des abonnements indisponible',e);}
+}
+function filtrer() {
+  const q = $('rech').value.trim().toLowerCase();
+  cartes.forEach(c => {
+    const auteurOk=!suivreSeulement||suivisIds.has(c._p&&c._p.uid);
+    c.hidden = !((canal === 'all' || c.dataset.groupe === canal) && (!q || c.dataset.txt.includes(q)) && auteurOk);
+  });
+}
+function ecouter() {
+  if (unsub) unsub();
+  unsub = onSnapshot(query(collection(db, 'postsCommu'), orderBy('date', 'desc'), limit(limite)), snap => {
+    const feed = $('feed');
+    snap.docChanges().forEach(ch => {
+      const id = ch.doc.id, p = ch.doc.data();
+      let c = cartes.get(id);
+      if (ch.type === 'removed') { if (c) { if (c._unsub) c._unsub(); c.remove(); cartes.delete(id); } return; }
+      if (!c) { c = creerCarte(id, p); cartes.set(id, c); feed.insertBefore(c, feed.children[ch.newIndex] || null); }
+      else if (ch.type === 'modified' && ch.oldIndex !== ch.newIndex) { c.remove(); feed.insertBefore(c, feed.children[ch.newIndex] || null); }
+      majCarte(c, p);
+    });
+    $('vide').hidden = snap.size > 0;
+    $('plus').hidden = snap.size < limite;
+    filtrer();
+  }, err => { console.error(err); $('vide').hidden = false; $('vide').textContent = 'Impossible de charger le fil. Réessaie dans un instant.'; });
+}
+$('plus').addEventListener('click', () => { limite += PAGE; ecouter(); });
+$('rech').addEventListener('input', filtrer);
+
+/* ---------- Sujets ---------- */
+CANAUX.forEach(([k, l]) => {
+  const b = btn('chip' + (k === 'all' ? ' on' : ''), l, () => { canal = k; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); filtrer(); });
+  $('chips').append(b);
+  if (k !== 'all') { const o = el('option', null, l); o.value = k; $('canal').append(o); }
+});
+
+/* ---------- Connexion obligatoire ---------- */
+onAuthStateChanged(auth, async u => {
+  if (!u) { location.href = 'login.html'; return; }
+  moi = u;
+  nom = (u.displayName || '').trim();
+  if (!nom) {
+    nom = (prompt("Choisis le nom affiché sur tes publications (pas ton email) :") || '').trim().slice(0, 40) || 'Membre FARMCHAIN';
+    try { await updateProfile(u, { displayName: nom }); } catch (e) {}
+  }
+  $('moi').textContent = nom[0].toUpperCase();
+  if (!unsub) ecouter();
+});
 </script>
+<script type="module" src="trad-global.js"></script>
 </body>
 </html>
