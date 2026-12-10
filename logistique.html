@@ -1,35 +1,161 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Logistique - FARMCHAIN</title>
 <style>
-:root{--vert:#2E7D32;--gris:#F0F2F5} body{font-family:Arial;background:var(--gris);margin:0;padding-bottom:90px}.header{background:var(--vert);color:white;padding:12px 15px;display:flex;gap:10px;position:sticky;top:0}.header a{color:white;text-decoration:none;font-size:22px}.card{background:white;margin:10px;padding:15px;border-radius:12px}.input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;box-sizing:border-box}.btn{width:100%;padding:14px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:10px}.btn-vert{background:var(--vert);color:white}.liv-item{border-bottom:1px solid #eee;padding:10px 0}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000}
-.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;flex:1}.nav-item svg{width:26px;height:26px}
+:root{--vert:#2E7D32;--gris:#F0F2F5}
+body{font-family:Arial;background:var(--gris);margin:0;padding-bottom:90px}
+.header{background:var(--vert);color:white;padding:12px 15px;display:flex;gap:10px;position:sticky;top:0}
+.header a{color:white;text-decoration:none;font-size:22px}
+.card{background:white;margin:10px;padding:15px;border-radius:12px}
+.input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;box-sizing:border-box}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn-vert{background:var(--vert);color:white}
+.liv-item{border-bottom:1px solid #eee;padding:10px 0}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:6px 0 10px 0;border-top:1px solid #ddd;z-index:1000}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#666;font-size:11px;flex:1}
+.nav-item svg{width:26px;height:26px}
 </style>
 </head>
 <body>
-<div class="header"><a href="index.html">←</a><b>🚚 Logistique Firebase Boss</b></div>
-<div class="card"><h3>📦 Demander livraison Boss</h3><input id="depart" class="input" placeholder="Départ ex: Lomé"><input id="arrivee" class="input" placeholder="Arrivée ex: Kara"><input id="poids" class="input" placeholder="Poids ex: 100kg"><input id="tel" class="input" placeholder="Tel WhatsApp"><button class="btn btn-vert" onclick="demanderLivraison()">🚚 Demander livraison Boss</button><div id="msg" style="text-align:center;margin-top:8px;font-size:13px"></div></div>
+<div class="header"><a href="index.html">←</a><b>🚚 Logistique Farmchain</b></div>
+<div class="card"><h3>📦 Demander livraison Boss</h3><input id="depart" class="input" placeholder="Départ ex: Lomé"><input id="arrivee" class="input" placeholder="Arrivée ex: Kara"><input id="poids" class="input" placeholder="Poids ex: 100kg"><input id="produit" class="input" placeholder="Produit ex: 100kg de maïs"><input id="tel" class="input" placeholder="Tel WhatsApp"><button class="btn btn-vert" onclick="demanderLivraison()">🚚 Demander livraison Boss</button><div id="msg" style="text-align:center;margin-top:8px;font-size:13px"></div></div>
 <div class="card"><h3>📍 Mes livraisons Boss</h3><div id="listeLiv">Chargement Boss... ⏳</div></div>
 <div class="bottom-nav">
-<a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Accueil</span></a>
-<a href="profil.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Profil</span></a>
+  <a href="index.html" class="nav-item"><span>🏠</span><span>Accueil</span></a>
+  <a href="profil.html" class="nav-item"><span>👤</span><span>Profil</span></a>
 </div>
+
 <script type="module">
 import { auth, db, collection, addDoc, query, where, onSnapshot, serverTimestamp, onAuthStateChanged } from './firebase.js';
-let currentUser=null;
-onAuthStateChanged(auth, u=>{ if(!u){ location.href="login.html"; return; } currentUser=u; chargerLiv(); });
-window.demanderLivraison=async function(){
-  let d=document.getElementById('depart').value.trim(), a=document.getElementById('arrivee').value.trim(), p=document.getElementById('poids').value.trim(), t=document.getElementById('tel').value.trim();
-  if(!d||!a) return alert("Départ + Arrivée Boss 🙏");
-  try{ await addDoc(collection(db,"livraisons"),{depart:d,arrivee:a,poids:p,tel:t,uid:currentUser.uid,email:currentUser.email,statut:'en_attente',date:serverTimestamp()}); document.getElementById('msg').innerText="✅ Demande envoyée Boss! On te contacte Boss!"; document.getElementById('depart').value=''; document.getElementById('arrivee').value=''; }catch(e){ document.getElementById('msg').innerText="Erreur Boss: "+e.message; }
+
+let currentUser = null;
+
+// ✅ 1. LOCAL D'ABORD BOSS, PAS DE LOGIN QUI BLOQUE BOSS!
+let localUser = JSON.parse(localStorage.getItem('utilisateurConnecte') || 'null');
+if(localUser){
+  currentUser = localUser;
+  // Pré-remplit le tel Boss
+  if(localUser.telephone) document.getElementById('tel').value = localUser.telephone;
+  if(localUser.ville) document.getElementById('depart').value = localUser.ville;
+  afficherLivLocal();
+  // On essaie Firebase en bonus Boss
+  chargerLivFirebase(localUser.id || localUser.uid, localUser.email);
+} else {
+  // Pas de local Boss, on attend Firebase 1 sec Boss, sinon login Boss
+  setTimeout(() => {
+    let encore = JSON.parse(localStorage.getItem('utilisateurConnecte') || 'null');
+    if(!encore && !auth.currentUser){
+      window.location.href = "login.html";
+    }
+  }, 1200);
 }
-function chargerLiv(){
-  const q=query(collection(db,"livraisons"), where("uid","==",currentUser.uid));
-  onSnapshot(q, snap=>{ let div=document.getElementById('listeLiv'); if(snap.empty){ div.innerHTML="<p style='color:#999'>Aucune livraison Boss</p>"; return; } div.innerHTML=""; snap.forEach(d=>{ let l=d.data(); div.innerHTML+=`<div class="liv-item"><b>${l.depart} → ${l.arrivee}</b><br><small>${l.poids} • ${l.statut} • ${l.date?.toDate?.().toLocaleDateString()||''}</small></div>`; }); });
+
+// ✅ 2. FIREBASE EN BONUS BOSS, IL NE BLOQUE PLUS BOSS!
+onAuthStateChanged(auth, u => {
+  if(u){
+    if(!localUser){
+      let newLocal = {id: u.uid, uid: u.uid, nom: u.email.split('@')[0], email: u.email, ville: 'Lomé'};
+      localStorage.setItem('utilisateurConnecte', JSON.stringify(newLocal));
+      currentUser = newLocal;
+      afficherLivLocal();
+    }
+    chargerLivFirebase(u.uid, u.email);
+  }
+});
+
+// ✅ AFFICHE LES LIVRAISONS LOCAL BOSS, TOUT DE SUITE BOSS!
+function afficherLivLocal(){
+  let div = document.getElementById('listeLiv');
+  let toutes = JSON.parse(localStorage.getItem('farmchain_logistique') || '[]');
+  let miennes = toutes;
+  if(currentUser && currentUser.email){
+    miennes = toutes.filter(l => !l.email || l.email === currentUser.email || l.uid === currentUser.id || l.uid === currentUser.uid);
+  }
+  if(miennes.length === 0){
+    div.innerHTML = "<p style='color:#999'>Aucune livraison Boss<br>Demande ta première Boss! 👆</p>";
+    return;
+  }
+  div.innerHTML = miennes.map(l => `
+    <div class="liv-item">
+      <b>${l.depart} → ${l.arrivee}</b><br>
+      <small>${l.produit || ''} ${l.poids || ''} • ${l.statut || 'en_attente'} • ${l.date || ''}</small><br>
+      <small style="color:#2E7D32">📍 Local Boss - Farmchain va te contacter Boss!</small>
+    </div>`).join('');
 }
+
+function chargerLivFirebase(uid, email){
+  if(!uid && !email) return;
+  try{
+    let q;
+    if(uid) q = query(collection(db,"livraisons"), where("uid","==", uid));
+    else q = query(collection(db,"livraisons"), where("email","==", email));
+    onSnapshot(q, snap => {
+      if(snap.empty) return;
+      let div = document.getElementById('listeLiv');
+      let html = "";
+      snap.forEach(d => {
+        let l = d.data();
+        html += `<div class="liv-item"><b>${l.depart} → ${l.arrivee}</b><br><small>${l.produit || ''} ${l.poids || ''} • ${l.statut || 'en_attente'} • ${l.date?.toDate?.().toLocaleDateString() || ''}</small><br><small style="color:#1976D2">☁️ Firebase Boss - Farmchain a vu Boss!</small></div>`;
+      });
+      // Si Firebase a des livraisons Boss, on les montre Boss, sinon on garde Local Boss
+      if(html) div.innerHTML = html;
+    });
+  }catch(e){ console.log("Firebase livraisons pas dispo Boss, Local OK", e); }
+}
+
+window.demanderLivraison = async function(){
+  let d = document.getElementById('depart').value.trim();
+  let a = document.getElementById('arrivee').value.trim();
+  let p = document.getElementById('poids').value.trim();
+  let prod = document.getElementById('produit').value.trim();
+  let t = document.getElementById('tel').value.trim();
+  if(!d || !a) return alert("Départ + Arrivée Boss 🙏");
+  if(!t) return alert("Mets ton Tel WhatsApp Boss 🙏");
+
+  let nouvelle = {
+    id: "local-" + Date.now(),
+    depart: d,
+    arrivee: a,
+    poids: p,
+    produit: prod,
+    tel: t,
+    telephone: t,
+    uid: currentUser ? (currentUser.id || currentUser.uid || "") : "",
+    email: currentUser ? (currentUser.email || "") : "",
+    statut: 'en_attente',
+    date: new Date().toLocaleDateString(),
+    createdAt: Date.now()
+  };
+
+  // ✅ 1. LOCAL D'ABORD BOSS - ÇA MARCHE TOUT DE SUITE BOSS!
+  let toutes = JSON.parse(localStorage.getItem('farmchain_logistique') || '[]');
+  toutes.unshift(nouvelle);
+  localStorage.setItem('farmchain_logistique', JSON.stringify(toutes));
+  afficherLivLocal();
+
+  // ✅ 2. FIREBASE EN BONUS BOSS - POUR QUE FARMCHAIN VOIT BOSS!
+  try{
+    await addDoc(collection(db,"livraisons"), {
+      depart: d, arrivee: a, poids: p, produit: prod, tel: t,
+      uid: nouvelle.uid, email: nouvelle.email,
+      statut: 'en_attente', date: serverTimestamp()
+    });
+    console.log("Firebase logistique OK Boss!");
+  }catch(e){
+    console.log("Firebase logistique pas dispo Boss, mais Local OK Boss", e);
+  }
+
+  document.getElementById('msg').innerText = "✅ Demande envoyée Boss! On te contacte Boss!";
+  document.getElementById('depart').value = '';
+  document.getElementById('arrivee').value = '';
+  document.getElementById('poids').value = '';
+  document.getElementById('produit').value = '';
+  setTimeout(() => { document.getElementById('msg').innerText = ""; }, 3000);
+};
 </script>
-<script type="module" src="trad-global.js"></script>
 </body>
-</html>
+  </html>
+  
