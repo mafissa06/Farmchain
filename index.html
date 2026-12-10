@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Custom Keyboard</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #111111; --muted: #999999; --caret: #2f7df6;
+    --kb: #202020; --key: #202020; --key-fn: #333333; --key-down: #5a5a5a;
+    --key-fg: #ffffff; --key-border: #909090; --key-on: #2f7df6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #121212; --fg: #eeeeee; --muted: #777777; }
+  }
+  :root[data-theme="dark"] { --bg: #121212; --fg: #eeeeee; --muted: #777777; }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+
+  #output {
+    margin: 0; padding: 15px 15px 260px; min-height: 30px;
+    font-size: 20px; line-height: 1.4;
+    white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere;
+    cursor: text;
+  }
+  .placeholder { color: var(--muted); }
+
+  /* Blinking caret */
+  .caret {
+    display: inline-block; width: 0; height: 1.2em;
+    border-left: 2px solid var(--caret);
+    margin-left: -1px; margin-right: -1px;
+    vertical-align: text-bottom;
+    animation: blink 1s steps(1) infinite;
+    pointer-events: none;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  #keyboard {
+    position: fixed; left: 0; bottom: 0; width: 100%;
+    box-sizing: border-box; background: var(--kb);
+    padding: 10px 2px calc(5px + env(safe-area-inset-bottom));
+    touch-action: none;
+  }
+  .keyboard-row { display: flex; justify-content: center; margin-bottom: 5px; width: 100%; }
+
+  .key {
+    height: 46px; margin: 0 2px; padding: 0;
+    background: var(--key); color: var(--key-fg);
+    border: 1px solid var(--key-border); border-radius: 6px;
+    flex: 1 1 0; max-width: 44px; min-width: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-family: inherit; cursor: pointer;
+    touch-action: none; transition: background .06s;
+  }
+  .key:active { background: var(--key-down); }
+  .key.special { max-width: 60px; flex-grow: 1.4; background: var(--key-fn); }
+  .key.wide { max-width: 220px; flex-grow: 5; }
+  .key.num-key { max-width: 60px; flex-grow: 1.4; font-size: 12px; background: var(--key-fn); }
+  .key.on { background: var(--key-on); border-color: var(--key-on); }
+  .key.dim { opacity: .4; }
+  .key svg { width: 22px; height: 22px; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div id="output"></div>
+<div id="keyboard"></div>
+
+<script>
+  const output = document.getElementById('output');
+  const keyboard = document.getElementById('keyboard');
+
+  // State
+  let text = '';
+  let caret = 0;            // caret position within the text
+  let shift = 'off';        // 'off' | 'on' | 'caps'
+  let symbols = false;
+  let lastShiftTap = 0;
+
+  const layouts = {
+    letters: [
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l'],
+      ['⇧','z','x','c','v','b','n','m','⌫'],
+      ['?123',',','Space','.','➥']
+    ],
+    symbols: [
+      ['1','2','3','4','5','6','7','8','9','0'],
+      ['@','#','$','%','&','-','+','(',')'],
+      ['⇧','*','"',"'",':',';','!','?','⌫'],
+      ['ABC','<','Space','>','➥']
+    ]
+  };
+
+  const actions = { 'Space':'space', '⌫':'backspace', '➥':'enter', '⇧':'shift', '?123':'mode', 'ABC':'mode' };
+
+  const svg = (inner, fill = 'none') =>
+    `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  const ARROW = '<path d="M12 4l8 9h-5v6H9v-6H4z"/>';
+  const icons = {
+    backspace: svg('<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/>'),
+    enter: svg('<path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="M9 11l-4 4 4 4"/>'),
+    shift: svg(ARROW),
+    shiftOn: svg(ARROW, 'currentColor'),
+    caps: svg(ARROW + '<path d="M9 22h6"/>', 'currentColor')
+  };
+
+  function buzz() { if (navigator.vibrate) navigator.vibrate(8); }
+
+  /* ---------- Text + caret ---------- */
+  function renderText() {
+    const frag = document.createDocumentFragment();
+    const makeCaret = () => { const c = document.createElement('span'); c.className = 'caret'; return c; };
+    let caretEl = null;
+
+    for (let i = 0; i < text.length; i++) {
+      if (i === caret) { caretEl = makeCaret(); frag.appendChild(caretEl); }
+      const s = document.createElement('span');
+      s.dataset.i = i;
+      s.textContent = text[i];
+      frag.appendChild(s);
+    }
+    if (caret >= text.length) { caretEl = makeCaret(); frag.appendChild(caretEl); }
+
+    if (!text) {
+      const p = document.createElement('span');
+      p.className = 'placeholder';
+      p.textContent = ' Tap the keys to start typing';
+      frag.appendChild(p);
+    }
+
+    output.replaceChildren(frag);
+    if (caretEl) caretEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  function insert(str) {
+    text = text.slice(0, caret) + str + text.slice(caret);
+    caret += str.length;
+    renderText();
+  }
+
+  function backspace() {
+    if (caret === 0) return false;
+    text = text.slice(0, caret - 1) + text.slice(caret);
+    caret--;
+    renderText();
+    return true;
+  }
+
+  // Tapping the text moves the caret to that position
+  output.addEventListener('pointerdown', e => {
+    const span = e.target.closest('[data-i]');
+    if (span) {
+      const i = +span.dataset.i;
+      const r = span.getBoundingClientRect();
+      caret = (text[i] !== '\n' && e.clientX > r.left + r.width / 2) ? i + 1 : i;
+    } else {
+      caret = text.length;
+    }
+    renderText();
+  });
+
+  /* ---------- Hold-to-delete ---------- */
+  let holdTimer = null;
+  let holdPointer = null;
+
+  function startRepeat(pointerId) {
+    stopRepeat();
+    holdPointer = pointerId;
+    let delay = 110;
+    const tick = () => {
+      if (!backspace()) { stopRepeat(); return; }
+      delay = Math.max(30, delay * 0.9);   // gradually speeds up
+      holdTimer = setTimeout(tick, delay);
+    };
+    holdTimer = setTimeout(tick, 380);     // initial delay before repeating
+  }
+
+  function stopRepeat() {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    holdPointer = null;
+  }
+
+  ['pointerup', 'pointercancel'].forEach(ev =>
+    document.addEventListener(ev, e => { if (e.pointerId === holdPointer) stopRepeat(); })
+  );
+  window.addEventListener('blur', stopRepeat);
+  document.addEventListener('visibilitychange', stopRepeat);
+
+  /* ---------- Keyboard ---------- */
+  function renderKeyboard() {
+    keyboard.replaceChildren();
+    const layout = symbols ? layouts.symbols : layouts.letters;
+
+    layout.forEach(row => {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'keyboard-row';
+
+      row.forEach(k => {
+        const btn = document.createElement('button');
+        const action = actions[k];
+        btn.type = 'button';
+        btn.className = 'key';
+        btn.dataset.k = k;
+
+        if (action) {
+          btn.dataset.action = action;
+          btn.className += action === 'space' ? ' wide' : action === 'mode' ? ' num-key' : ' special';
+          btn.textContent = k;
+          if (action === 'space') btn.textContent = '';
+          if (action === 'backspace') { btn.innerHTML = icons.backspace; btn.setAttribute('aria-label', 'Backspace'); }
+          if (action === 'enter') { btn.innerHTML = icons.enter; btn.setAttribute('aria-label', 'Enter'); }
+          if (action === 'shift') {
+            btn.setAttribute('aria-label', 'Shift');
+            if (symbols) {
+              btn.innerHTML = icons.shift;
+              btn.classList.add('dim');          // stays in place in symbol mode
+            } else {
+              btn.innerHTML = shift === 'caps' ? icons.caps : shift === 'on' ? icons.shiftOn : icons.shift;
+              if (shift !== 'off') btn.classList.add('on');
+            }
+          }
+        } else {
+          const isLetter = !symbols && /^[a-z]$/.test(k);
+          if (isLetter) btn.dataset.letter = '1';
+          btn.textContent = isLetter && shift !== 'off' ? k.toUpperCase() : k;
+        }
+        rowDiv.appendChild(btn);
+      });
+      keyboard.appendChild(rowDiv);
+    });
+
+    output.style.paddingBottom = (keyboard.offsetHeight + 20) + 'px';
+  }
+
+  keyboard.addEventListener('pointerdown', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    e.preventDefault();
+    buzz();
+
+    switch (btn.dataset.action) {
+      case 'space':
+        insert(' ');
+        break;
+      case 'enter':
+        insert('\n');
+        break;
+      case 'backspace':
+        backspace();
+        startRepeat(e.pointerId);
+        break;
+      case 'shift': {
+        if (symbols) break;
+        const now = Date.now();
+        if (shift === 'off') shift = 'on';
+        else if (shift === 'on') shift = (now - lastShiftTap < 350) ? 'caps' : 'off';
+        else shift = 'off';
+        lastShiftTap = now;
+        renderKeyboard();
+        break;
+      }
+      case 'mode':
+        symbols = !symbols;
+        shift = 'off';
+        renderKeyboard();
+        break;
+      default: {
+        const up = btn.dataset.letter && shift !== 'off';
+        insert(up ? btn.dataset.k.toUpperCase() : btn.dataset.k);
+        if (shift === 'on') { shift = 'off'; renderKeyboard(); }
+      }
+    }
+  });
+
+  // Prevent context menu / text selection on long press
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('selectstart', e => e.preventDefault());
+  window.addEventListener('resize', () => {
+    output.style.paddingBottom = (keyboard.offsetHeight + 20) + 'px';
+  });
+
+  renderKeyboard();
+  renderText();
+</script>
+</body>
+</html>
