@@ -94,7 +94,7 @@ let commu = JSON.parse(localStorage.getItem('farmchain_communautes') || '[]');
 commu.unshift(nouvelle);
 localStorage.setItem('farmchain_communautes', JSON.stringify(commu));
 
-// ✅ 3. FIREBASE EN BONUS BOSS - COLLECTION demandes
+// ✅ 3. FIREBASE EN BONUS  - COLLECTION demandes
 try{
 const { db, collection, addDoc } = await import('./firebase.js');
 await addDoc(collection(db, "demandes"), nouvelle);
